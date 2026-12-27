@@ -1,57 +1,80 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPS tracking engineering | Open VTS Technical Labs</title>
-<meta name="description" content="Reproducible GPS tracking exercises with synthetic inputs, annotated diagrams and executable examples from Open VTS.">
-<link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/">
-<meta property="og:title" content="GPS tracking engineering">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/">
-<meta property="og:description" content="Reproducible GPS tracking exercises with synthetic inputs, annotated diagrams and executable examples from Open VTS.">
-<meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/art/cover.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="800">
-<meta property="og:image:alt" content="The tracker repeats old coordinates after losing its GPS fix. The map keeps the last valid position.">
-<meta property="og:site_name" content="Open VTS Technical Labs">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./art/mark.svg" type="image/svg+xml">
-<script type="application/ld+json">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Open VTS Technical Labs | Fleet engineering research</title>
+  <meta name="description" content="Reproducible experiments by the Open VTS team on vehicle tracking, fleet operations and GPS data. Explore the methods, source data and working code.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/">
+  <link rel="icon" href="./feature/openvts-icon-black.svg" type="image/svg+xml">
+  <meta property="og:title" content="Open VTS Technical Labs">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/">
+  <meta property="og:description" content="Reproducible experiments by the Open VTS team on vehicle tracking, fleet operations and GPS data. Explore the methods, source data and working code.">
+  <meta property="og:site_name" content="Open VTS Technical Labs">
+  <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/feature/highway.jpg">
+  <meta property="og:image:width" content="1921">
+  <meta property="og:image:height" content="819">
+  <meta property="og:image:alt" content="A white tractor-trailer on a dark freeway, seen from above. Editorial illustration.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="./feature/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&amp;display=swap" media="screen">
+  <link rel="stylesheet" href="./feature/story.css">
+  <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Open VTS Technical Labs",
+  "hasPart": {
+    "@type": "TechArticle",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/",
+    "headline": "How a Truck Slips Between Two GPS Pings"
+  },
   "url": "https://princeagra21.github.io/open-vts-technical-labs/",
   "inLanguage": "en",
-  "description": "Reproducible GPS tracking exercises with synthetic inputs, annotated diagrams and executable examples from Open VTS.",
-  "image": "https://princeagra21.github.io/open-vts-technical-labs/art/cover.png",
+  "description": "Reproducible experiments by the Open VTS team on vehicle tracking, fleet operations and GPS data. Explore the methods, source data and working code.",
+  "image": "https://princeagra21.github.io/open-vts-technical-labs/feature/highway.jpg",
   "publisher": {
     "@type": "Organization",
     "name": "Open VTS",
-    "url": "https://openvts.io/"
+    "url": "https://openvts.io/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://princeagra21.github.io/open-vts-technical-labs/feature/openvts-logo-primary-black.svg"
+    }
   }
 }
-</script>
-<link rel="stylesheet" href="./style.css">
+  </script>
+
 </head>
-<body id="top"><a class="skip" href="#content">Skip to content</a>
-<header><a href="./"><b>Open VTS</b> / Labs</a><a href="./lab/a01.zip" download>Download lab ↓</a>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="brand" href="./" aria-label="Open VTS Technical Labs home"><img src="./feature/openvts-logo-primary-black.svg" alt="Open VTS" width="158" height="57"><span>Technical Labs</span></a>
+  <nav aria-label="Primary"><a href="https://github.com/princeagra21/open-vts-technical-labs">GitHub <span aria-hidden="true">↗</span></a></nav>
 </header>
-<main id="content">
-<section>
-<small>Engineering field notes</small>
-<h1>Open VTS Technical Labs</h1>
-<p>Trace a location update, reproduce a failure and check the result yourself. Each lab includes synthetic data and a local experiment.</p>
-</section>
-<article class="card"><a href="gps-tracking-software-architecture-from-device-packet-to-live-map/"><img src="art/cover.svg" width="800" height="500" alt="A no-fix packet and the older marker it leaves behind"></a>
-<div>
-<small>A01 &nbsp; / &nbsp; Python + SQLite</small>
-<h2><a href="gps-tracking-software-architecture-from-device-packet-to-live-map/">GPS Tracking Software Architecture: From Device Packet to Live Map</a></h2>
-<p>Why does the map look stale when packets keep arriving? Replay eight deliveries to find out.</p><a class="button" href="gps-tracking-software-architecture-from-device-packet-to-live-map/">Read the lab →</a></div>
-</article>
+<main class="wrap hub" id="main">
+  <div class="hub-title">
+    <div><div class="eyebrow">Open VTS Technical Labs</div><h1>Fleet engineering<br> in the field.</h1></div>
+    <p>We test how vehicle tracking systems behave on the road. Each study includes the data, the assumptions and the code to check our work.</p>
+  </div>
+  <article class="lead">
+    <a href="gps-tracking-software-architecture-from-device-packet-to-live-map/" aria-label="Read the US-101 study"><img fetchpriority="high" width="1921" height="819" src="feature/highway.jpg" alt="A white tractor-trailer on a freeway. Editorial illustration."></a>
+    <div>
+      <div class="eyebrow">Study 01 &nbsp; / &nbsp; GPS tracking software</div>
+      <h2><a href="gps-tracking-software-architecture-from-device-packet-to-live-map/">How a Truck Slips Between Two GPS Pings</a></h2>
+      <p>One second changed what a tracker could see. We ran 137 truck trajectories through a virtual checkpoint to find out why.</p>
+      <a class="button" href="gps-tracking-software-architecture-from-device-packet-to-live-map/">Read the study <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+  <section class="about"><h2>About the lab</h2><p>Open VTS makes commercial, self-hosted vehicle tracking software. Our team publishes these experiments so engineers and fleet operators can test the assumptions behind a live map. Each article identifies its sources and distinguishes the experiment from product behavior.</p></section>
 </main>
-<footer><a href="./">Open VTS Technical Labs</a><span>Open VTS makes the commercial, closed-source tracking platform.</span><a href="#top">Back to top ↑</a>
+<footer class="wrap end">
+  <a class="brand" href="./"><img src="./feature/openvts-logo-primary-black.svg" alt="Open VTS" width="145" height="52"><span>Technical Labs</span></a>
+  <a href="#top">Back to top ↑</a>
 </footer>
 </body>
 </html>

@@ -1,30 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPS Tracking Software Architecture: From Device Packet to Live Map | Open VTS Technical Labs</title>
-<meta name="description" content="Replay eight telemetry records in Python and SQLite. Diagnose duplicate packets, stale map pins, delayed fixes and failed event writes.">
-<link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
-<meta property="og:title" content="GPS Tracking Software Architecture: From Device Packet to Live Map">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
-<meta property="og:description" content="Replay eight telemetry records in Python and SQLite. Diagnose duplicate packets, stale map pins, delayed fixes and failed event writes.">
-<meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/art/cover.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="800">
-<meta property="og:image:alt" content="The tracker repeats old coordinates after losing its GPS fix. The map keeps the last valid position.">
-<meta property="og:site_name" content="Open VTS Technical Labs">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="author" content="Prince Rajput (Open VTS)">
-<meta property="article:published_time" content="2026-12-27">
-<link rel="icon" href="../art/mark.svg" type="image/svg+xml">
-<script type="application/ld+json">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How GPS Tracking Software Can Miss a Geofence Crossing | Open VTS</title>
+  <meta name="description" content="We replayed 137 truck trajectories to test when GPS tracking software misses a geofence crossing. Change the timer, inspect the packet and reproduce the study.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
+  <link rel="icon" href="../feature/openvts-icon-black.svg" type="image/svg+xml">
+  <meta property="og:title" content="How a Truck Slips Between Two GPS Pings">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
+  <meta property="og:description" content="We replayed 137 truck trajectories to test when GPS tracking software misses a geofence crossing. Change the timer, inspect the packet and reproduce the study.">
+  <meta property="og:site_name" content="Open VTS Technical Labs">
+  <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/feature/highway.jpg">
+  <meta property="og:image:width" content="1921">
+  <meta property="og:image:height" content="819">
+  <meta property="og:image:alt" content="A white tractor-trailer on a dark freeway, seen from above. Editorial illustration.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Prince Rajput (Open VTS)">
+  <meta property="article:published_time" content="2026-12-27">
+  <link rel="preload" href="../feature/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&amp;display=swap" media="screen">
+  <link rel="stylesheet" href="../feature/story.css">
+  <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "GPS Tracking Software Architecture: From Device Packet to Live Map",
+  "headline": "How a Truck Slips Between Two GPS Pings",
   "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
   "author": {
     "@type": "Person",
     "name": "Prince Rajput",
@@ -34,197 +40,234 @@
     }
   },
   "mainEntityOfPage": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/",
-  "articleSection": "Platform engineering",
+  "articleSection": "GPS tracking software",
+  "citation": [
+    "https://doi.org/10.21949/1504477",
+    "https://doi.org/10.1016/j.trb.2017.09.018",
+    "https://www.johnkrumm.net/_files/ugd/3e3382_35b2e9771e474e0a9fe0ba8e7a2c872b.pdf"
+  ],
   "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/",
   "inLanguage": "en",
-  "description": "Replay eight telemetry records in Python and SQLite. Diagnose duplicate packets, stale map pins, delayed fixes and failed event writes.",
-  "image": "https://princeagra21.github.io/open-vts-technical-labs/art/cover.png",
+  "description": "We replayed 137 truck trajectories to test when GPS tracking software misses a geofence crossing. Change the timer, inspect the packet and reproduce the study.",
+  "image": "https://princeagra21.github.io/open-vts-technical-labs/feature/highway.jpg",
   "publisher": {
     "@type": "Organization",
     "name": "Open VTS",
-    "url": "https://openvts.io/"
+    "url": "https://openvts.io/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://princeagra21.github.io/open-vts-technical-labs/feature/openvts-logo-primary-black.svg"
+    }
   }
 }
-</script>
-<link rel="stylesheet" href="../style.css">
+  </script>
+  <script defer src="../feature/experiment.js"></script>
 </head>
-<body id="top"><a class="skip" href="#content">Skip to content</a>
-<header><a href="../"><b>Open VTS</b> / Labs</a><a href="../lab/a01.zip" download>Download lab ↓</a>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="brand" href="../" aria-label="Open VTS Technical Labs home"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="158" height="57"><span>Technical Labs</span></a>
+  <nav aria-label="Primary"><a href="../" class="home-link">All studies</a><a href="#methods">Method &amp; data <span aria-hidden="true">↓</span></a></nav>
 </header>
-<main id="content">
-<section>
-<small>A01 &nbsp; / &nbsp; Platform engineering</small>
-<h1>GPS Tracking Software Architecture: From Device Packet to Live Map</h1>
-<div><span>By <strong>Prince Rajput</strong> (Open VTS)</span> · <time datetime="2026-12-27">27 December 2026</time> · 12 min read</div>
-</section>
-<div class="layout">
-<aside aria-label="Article contents"><strong>In this lab</strong><a href="#trace">01 &nbsp; Transport</a><a href="#decode">02 &nbsp; Decode</a><a href="#store">03 &nbsp; Storage</a><a href="#events">04 &nbsp; Live delivery</a><a href="#run">05 &nbsp; Run the lab</a><a href="#diagnose">06 &nbsp; Diagnostics</a><a href="#sources">References</a>
-</aside>
+<main id="main">
 <article>
-<p>A dispatcher sees a recent message from a van. The map still shows the loading bay. On refresh, the van briefly jumps back down the access road. Should someone call the driver, restart the listener or clear the browser cache?</p>
-<p>Start with a smaller question. Which observation does that pin represent? If the answer is “the last packet,” a delayed upload can move the van backwards. If the answer is “the last coordinates,” a tracker repeating an old fix can make a stationary marker look freshly verified. Either mistake can survive a perfectly healthy network connection.</p>
-<p>We'll follow one synthetic position through a GPS tracking system and try to break the result. By the end you can reproduce a stale marker, explain why five stored records produced only two position changes, and tell a storage failure from a delivery failure using evidence at each boundary.</p>
-<figure><a href="../art/cover.svg"><img src="../art/cover.svg" width="800" height="500" alt="A no-fix report repeats coordinates from an earlier valid fix."></a>
-<figcaption>Record 43 arrives with numbers in both coordinate fields. The marker keeps the last valid fix, record 42. The street sketch is illustrative. <a href="../art/cover.svg">Enlarge ↗</a>
-</figcaption>
+<header class="wrap opening">
+  <div class="eyebrow">Study 01 <span class="slash">/</span> GPS tracking software</div>
+  <h1>How a Truck Slips<br class="wide"> Between Two GPS Pings</h1>
+  <p class="standfirst">We replayed 137 truck trajectories from a Los Angeles freeway. With a GPS position saved every 30 seconds, more than two thirds of our test cases had no recorded point inside a 300-foot geofence.</p>
+  <div class="byline"><span>By <strong>Prince Rajput</strong> &nbsp;·&nbsp; Open VTS</span><time datetime="2026-12-27">December 27, 2026</time></div>
+</header>
+<figure class="wrap hero">
+  <img width="1921" height="819" fetchpriority="high" src="../feature/highway.jpg" alt="Overhead view of a single white tractor-trailer crossing a sunlit stretch of freeway.">
+  <figcaption>AI-generated illustration for Open VTS. The study uses historical freeway video data.</figcaption>
 </figure>
-<blockquote><strong>The model</strong><br>The Open VTS team designed this exercise to demonstrate how a tracking system can handle delayed records. All packets, clocks and locations are synthetic. The executable portion starts at a complete application record and ends at a database outbox. Transport and browser behavior are design examples.</blockquote>
-<small id="trace">Step 01</small>
-<h2>Decide what the receiver can promise</h2>
-<p>Imagine a tracker submitting record 41 at 10:00:00 UTC. The listener receives it two seconds later. In our example, the tracker wants an application receipt before removing that observation from its retry queue. The important design choice is when the receiver earns the right to send that receipt.</p>
-<p><a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">RFC 9293 §2.2</a> describes an ordered stream of bytes. One read could contain half a record, three records, or the tail of one followed by the start of another. A TCP acknowledgement tells you about progress through that stream. The operating system can acknowledge bytes while the application is still waiting for the end of a frame.</p>
-<p>For the downloadable example each line ends a JSON record. In a streaming implementation keep an incomplete suffix between reads, extract all complete lines, enforce a maximum record size and expire unfinished frames. Before deployment, split the same test input at every byte boundary and compare the resulting record sequence with the unsplit input. Include two complete lines in a single read. A test using one write and one read can hide both errors.</p>
-<figure><a href="../art/sequence.svg"><img src="../art/sequence.svg" width="800" height="630" loading="lazy" alt="Tracker sends bytes to listener. Storage commits before application receipt and the relay reads pending changes for the map."></a>
-<figcaption>¹ TCP progress is shown schematically. Its timing can vary. ² The application receipt follows commit in this design. A separate API reads state for reconciliation. <a href="../art/sequence.svg">Enlarge ↗</a>
-</figcaption>
+<nav class="jump" aria-label="In this study"><div class="wrap"><a href="#crossing">The crossing</a><a href="#experiment">Try the timer</a><a href="#results">Findings</a><a href="#packet">Packet to map</a><a href="#investigate">Field guide</a><a href="#methods">Data &amp; sources</a></div></nav>
+<div class="copy first" id="crossing">
+  <p>At 35 seconds, the truck is still inside the checkpoint. One second later, its nose is about four and a half feet past the far edge.</p>
+  <p>In our replay, that second decides whether a dispatcher gets a recorded point inside the checkpoint.</p>
+  <p>Set a tracker to save a position at five seconds and again at 35. The first point falls short of the checkpoint. The second lands inside. Start the same timer one second later, and the tracker sees the truck before the checkpoint and just beyond it. A line drawn between the dots runs straight through the zone. Neither dot is in it.</p>
+  <p>A geofence is a boundary drawn on a map. GPS tracking software can check each incoming point against that boundary. In our example, both trackers deliver every packet on time and both maps can draw a convincing route. Only one tracker supplies an inside point.</p>
+  <p>The truck is real. We added the checkpoint.</p>
+  <p>On June 15, 2005, researchers filmed southbound traffic on US‑101 in Los Angeles for the Federal Highway Administration. They reconstructed the position of each vehicle ten times a second. Two decades later, the <a href="https://doi.org/10.21949/1504477">public NGSIM dataset</a> lets us do something a fleet manager usually can’t do after a disputed trip. We can go back and examine the moments a slower tracker would have skipped.</p>
+  <p>We laid a virtual strip 300 feet long across all lanes, then modeled a tracker that saves positions on a fixed timer. We used a deliberately simple rule. A passage counts as observed if at least one saved point falls inside the strip. That’s a lower bar than requiring an entry alert, a stop or proof of delivery.</p>
+  <p>Our opening truck, track 501 in the data, spent about 8.4 seconds inside the strip, which ran from the 800-foot mark to the 1,100-foot mark. That was the median across all 137 passages. Try moving its clock.</p>
+</div>
+<figure class="wide-block exhibit" id="experiment">
+  <div class="eyebrow">01 &nbsp; / &nbsp; Interactive replay</div>
+  <h2>Same truck. Different clock.</h2>
+  <p>Choose when the tracker starts saving positions. Each dot is a saved point. The shaded band marks the time the truck spent inside the zone.</p>
+  <div class="tabs" role="group" aria-label="Sampling schedule" id="timer-options" hidden>
+    <button type="button" data-case="0" aria-pressed="true">6 s, then every 30 s</button>
+    <button type="button" data-case="1" aria-pressed="false">5 s, then every 30 s</button>
+    <button type="button" data-case="2" aria-pressed="false">1 s, then every 5 s</button>
+  </div>
+  <div class="timeplot" role="img" aria-label="At 6 and 36 seconds both saved positions lie outside the 27.5 to 35.9 second window.">
+    <div class="window"><span>Inside for 8.4 s</span></div>
+    <div class="baseline"></div>
+    <div id="pings"><i style="left:9.375%"></i><i style="left:56.25%"></i></div>
+    <div class="ticks"><span style="left:0%">0 s</span><span style="left:15.625%">10 s</span><span style="left:31.25%">20 s</span><span style="left:46.875%">30 s</span><span style="left:62.5%">40 s</span><span style="left:78.125%">50 s</span><span style="left:93.75%">60 s</span></div>
+  </div>
+  <div class="verdict" aria-live="polite" aria-atomic="true">
+    <strong id="finding">No point inside</strong>
+    <p id="explain">At 6 s the truck was 178.3 ft along the road. At 36 s it was at 1,104.6 ft, just beyond the 1,100 ft boundary.</p>
+  </div>
+  <noscript><p>Start at 5 s and the 35 s point falls inside at 1,066.3 ft. A 5 s interval starting at 1 s retains an inside point at 31 s.</p></noscript>
+  <figcaption>Time starts at the first video frame of track 501. The first frame inside was at 27.5 s. The first frame beyond the strip was at 35.9 s. <a href="../study/track-501.csv" download>Download all 638 frames</a>.</figcaption>
 </figure>
-<p>Real trackers may use a length field, binary payload, record count and checksum. Follow the particular protocol's framing and response rules. For a multi-record frame, specify whether an acknowledgement covers the entire batch or a count. If you commit one record and acknowledge ten, a successful network exchange can conceal nine missing observations.</p>
-<p>Here the receipt means the accepted record and any corresponding position change have committed together. A crash after commit but before the response can still produce a retry. Acknowledge an identical retry according to the protocol while suppressing a second write. A failed transaction cannot earn the same success response. For a permanently malformed record, define a bounded error path so the same bad input cannot occupy a connection indefinitely.</p>
-<p>If a gateway submits HTTP requests, give each observation a stable identity across submissions. A timeout leaves the caller uncertain about the outcome. The retry guidance in <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP Semantics §9.2.2</a> matters particularly for POST. An endpoint that treats each attempt as new work can duplicate downstream alerts even if the final pin looks correct.</p>
-<small id="decode">Step 02</small>
-<h2>Decode once and retain the evidence</h2>
-<p>Here is the first line of the fixture, expanded for readability. It uses an invented device format. The narrow contract keeps the experiment easy to inspect with a text editor.</p>
-<pre>{
-  "device": "demo",
-  "boot": 7,
-  "seq": 41,
-  "utc": "2026-01-15T10:00:00Z",
-  "fix": true,
-  "lat_e7": 286135000,
-  "lon_e7": 772090000
-}</pre>
-<p>The decoder expects a demo device, integer boot and sequence numbers, a UTC timestamp at second precision, a boolean fix flag and signed integer coordinates in ten-millionths of a degree. Dividing by 10,000,000 yields latitude 28.6135 and longitude 77.2090. In a longitude-first geometry interface that pair becomes [77.2090, 28.6135]. Reversing it can pass both range checks and place the marker thousands of kilometres away.</p>
-<p>Use a known control point to check axis order, sign and scale together. Include a negative longitude and a point on the equator in your adapter tests. A condition like “if latitude” silently discards a legitimate zero. Conversely, numeric coordinates within range establish only that a pair is representable. They say little about whether the receiver had a fresh satellite solution.</p>
-<p>For a concrete protocol example, the <a href="https://wiki.teltonika-gps.com/view/Codec">Codec 8 GPS element specification</a> describes how a record without a valid fix can carry earlier longitude, latitude and altitude values while other fields become zero. This is why row five retains the previous coordinates. The explicit <code>fix</code> boolean is our adapter's simplified output. A different protocol may expose quality through status bits or a separate message. Never turn zero speed alone into a universal no-fix rule.</p>
-<p>Keep observation time and receipt time in separate columns. If a gateway reformats data, keep its transformation version with the accepted evidence so a later decoder change can be investigated. The lab keeps normalized fields plus re-serialized JSON. That JSON cannot establish the exact bytes on the wire. In a real diagnostic capture, restrict access and retention, redact identifiers and avoid copying route data into support tickets.</p>
-<p>A more subtle check concerns the clock. A future-dated valid fix can win every ordering comparison for hours. Compare device time with a trusted receipt clock and quarantine implausible future observations before updating current state. Set tolerance from measured clock behavior and reporting constraints. The fixture assumes a trusted clock and deliberately leaves that policy to the deployment.</p>
-<small id="store">Step 03</small>
-<h2>Separate history from the marker</h2>
-<p>Use three small collections. History answers “what distinct observations did we accept?” Current state answers “which valid fix should we display?” An outbox records changes waiting to be delivered. These questions have different answers as soon as a device reconnects with buffered work.</p>
-<p>Our record key combines device, boot and sequence. A repeated 41 with the same decoded payload is a retry. Reusing 41 with a different longitude is a collision. Suppressing both as harmless duplicates would hide a reset or a broken identity contract. The script reports the collision and leaves the original intact. Investigate conflicting payloads before allowing either version to replace prior evidence.</p>
-<p>In a shared service, scope the key to the authenticated tenant and device. Verify whether the counter wraps and whether a reboot identity survives a resend. If the device supplies neither a stable identifier nor a reliable sequence, document the ambiguity. Hashing only coordinates and time can collapse two genuine observations from a parked vehicle. An arrival timestamp has the opposite problem because every retry looks unique.</p>
-<figure><a href="../art/order.svg"><img src="../art/order.svg" width="800" height="420" loading="lazy" alt="Record 40 arrives after 42. History gains the earlier observation while position remains at 42."></a>
-<figcaption>Read the top row in arrival order. Read the route at the bottom in observation order. No-fix rows stay available for diagnostics. <a href="../art/order.svg">Enlarge ↗</a>
-</figcaption>
+<div class="copy" id="results">
+  <h2>How often does the clock win?</h2>
+  <p>When a tracking company says “updates every 30 seconds,” a buyer might reasonably expect to see a crossing within half a minute. That promise depends on whether the tracker captured the crossing in the first place.</p>
+  <p>We tested each truck with the timer starting at zero, then 0.1 seconds, then 0.2, all the way to 29.9. That gave us 300 starting times for each of 137 passages. Of the 41,100 combinations, <strong>27,736 had no saved position inside the strip</strong>. That’s 67.5% of modeled cases. Each passage appears 300 times in that calculation.</p>
+  <p>In 23,128 of those misses, we had a saved point on each side. That’s the troublesome case for anyone investigating a disputed visit. Connect those dots and the route can look complete precisely where the evidence is thinnest.</p>
+  <p>At ten seconds, the share of misses dropped to 17.2%. At five seconds it fell to zero. Then we narrowed the strip to 100 feet, kept the five-second setting and ran the experiment again. The miss rate climbed to 39.1%.</p>
+</div>
+<figure class="wide-block exhibit" id="chart">
+  <div class="eyebrow">02 &nbsp; / &nbsp; Results</div>
+  <h2>What the tracker didn’t record</h2>
+  <p>Share of timer starts with no point inside the zone, across 137 passages. All three zones have the same midpoint.</p>
+  <div class="tabs" id="zone-options" role="group" aria-label="Zone length along the road" hidden>
+    <button type="button" data-width="100" aria-pressed="false">100 ft</button>
+    <button type="button" data-width="300" aria-pressed="true">300 ft</button>
+    <button type="button" data-width="600" aria-pressed="false">600 ft</button>
+  </div>
+  <div class="bars">
+    <div class="barhead"><span>Interval</span><span>Miss rate</span></div>
+      <div class="barline" data-seconds="5"><span>5 s</span><div class="rail"><i style="width:0%"></i></div><b>0.0%</b></div>
+      <div class="barline" data-seconds="10"><span>10 s</span><div class="rail"><i style="width:17.219%"></i></div><b>17.2%</b></div>
+      <div class="barline" data-seconds="15"><span>15 s</span><div class="rail"><i style="width:39.6691%"></i></div><b>39.7%</b></div>
+      <div class="barline" data-seconds="20"><span>20 s</span><div class="rail"><i style="width:52.8102%"></i></div><b>52.8%</b></div>
+      <div class="barline" data-seconds="30"><span>30 s</span><div class="rail"><i style="width:67.4842%"></i></div><b>67.5%</b></div>
+      <div class="barline" data-seconds="60"><span>60 s</span><div class="rail"><i style="width:83.7421%"></i></div><b>83.7%</b></div>
+  </div>
+  <p class="chart-note" aria-live="polite" id="summary">300 ft zone · At 30 seconds, 27,736 of 41,100 cases missed.</p>
+  <figcaption>Open VTS analysis of FHWA data. Each interval includes every possible 0.1 s offset. The chart shows six of eight intervals. <a href="../study/results.csv" download>Get the full results</a>.</figcaption>
 </figure>
-<p>At 10:00:32 the listener gets record 42, observed at 10:00:30. Ten seconds later it gets record 40, observed at 09:59:30. Append 40 to history. A route query ordered by valid observation time now starts earlier. Current state remains 42. Any derived trip distance over that interval may need recalculation even though there is nothing to push to the marker.</p>
-<p>The rule here is strictly newer valid time. An equal timestamp remains in history and the incumbent wins. That is a deliberate simplification. If your device generates multiple observations per second, consider finer time resolution or an authoritative source sequence as a tie-breaker. Without one, the incumbent depends on arrival order. Rebuilding current state from a differently sorted export can change the answer.</p>
-<h3>What changes under concurrency?</h3>
-<p>The lab runs a single writer against an in-memory SQLite database. Copying its read-compare-write sequence into two independent workers can lose the newer fix. Both might read 41, decide to advance, then commit in reverse order. In PostgreSQL a conditional upsert can move the comparison into the conflicting row update. The following is illustrative SQL for a separate schema with a unique tenant and device pair and non-null fix time.</p>
-<pre>INSERT INTO position AS p
-  (tenant, device, fix_at, lat, lon)
-VALUES ($1, $2, $3, $4, $5)
-ON CONFLICT (tenant, device) DO UPDATE
-SET fix_at = EXCLUDED.fix_at,
-    lat = EXCLUDED.lat,
-    lon = EXCLUDED.lon
-WHERE EXCLUDED.fix_at &gt; p.fix_at
-RETURNING tenant, device, fix_at, lat, lon;</pre>
-<p>Run this only for newly accepted valid fixes. In the same transaction, use the returned row to enqueue a position change. When the update condition fails, this statement returns no row, so it should create no position event. Check the exact <a href="https://www.postgresql.org/docs/current/sql-insert.html">INSERT and RETURNING semantics</a> against your server version. Test with two sessions and reverse the commit order before relying on a concurrent implementation.</p>
-<small id="events">Step 04</small>
-<h2>Deliver a change without replaying the wrong work</h2>
-<p>Suppose the database commits 42 and the process exits just before broadcasting. History and the state API now agree, but an open map can remain at 41. Publishing before commit just reverses the failure. A browser might display a point the database subsequently rolls back.</p>
-<p>The outbox gives a relay a committed list of work to retry. Our tiny table stores the observation key so the associated immutable row can be found in history. In a deployed relay, carry the relevant state revision in each message and record delivery progress. Reading the latest row every time an older event is retried can silently substitute a different position.</p>
-<p>A relay can crash after publishing and before recording success. Consumers should recognize previously handled event identities. A map can discard a message older than its applied revision. A notification service needs its own durable record of which business action it already performed. Keeping the right pin on screen says nothing about how many messages were sent to a driver.</p>
-<p>Consider a geofence crossing inferred from the newly arrived 40. For retrospective reporting, recompute the affected interval with neighboring fixes on both sides. For immediate dispatch, decide whether an old crossing still warrants action. Store the observation time alongside the decision time. Otherwise a reconstructed crossing can look like a live emergency.</p>
-<h3>Recover a disconnected map</h3>
-<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-7.2.3">WebSocket §7.2.3</a> describes recovery after abnormal closure, including backoff. Re-establishing a connection alone gives the client no knowledge of updates it missed. A practical recovery sequence is to subscribe and buffer changes, fetch an authorized snapshot with a revision, then apply buffered changes newer than that revision. Use the same revision scheme on both paths.</p>
-<p>Bound the buffer and start reconciliation again if it overflows. If revisions are contiguous for this subscription, a gap can trigger another snapshot. A globally increasing number shared by unrelated vehicles will naturally skip values for a filtered viewer. Treating every such skip as data loss can flood a healthy API. Sequence labels 41 and 42 here identify observations. They are not a general subscription cursor.</p>
-<figure><a href="../art/ages.svg"><img src="../art/ages.svg" width="800" height="390" loading="lazy" alt="At 10:02:05 the displayed fix is 95 seconds old while the last new record was accepted 61 seconds ago."></a>
-<figcaption>These intervals end at the same evaluation time. The second clock measures a new history write, excluding retries, rejections and collisions. <a href="../art/ages.svg">Enlarge ↗</a>
-</figcaption>
+<div class="copy">
+  <h2>The number to ask for before buying a tracker</h2>
+  <p>Start with the shortest visit you need to detect. How many seconds does a vehicle spend inside the part of the site that matters? Then ask which setting controls how often the tracker saves a fix during that window.</p>
+  <p>At 36 km/h, a truck covers ten meters in a second. A straight pass through a 40-meter approach lane gives the tracker four seconds. With one fix every ten seconds and a uniformly shifted timer, four of those ten seconds offer a chance to land a fix inside. The other six leave the gate invisible to a point check.</p>
+  <div class="formula"><span>For one uninterrupted passage</span><strong>Chance of a point inside ≈<br>time in zone ÷ recording interval</strong><span>Cap the answer at 100%. This assumes evenly spaced valid fixes and a random start time.</span></div>
+  <p>For truck 501, 8.4 divided by 30 gives 28%. The sweep confirms it. Exactly 84 of its 300 starts worked. For the whole group, we counted each passage separately. Using the median truck as a shortcut would have given the wrong fleet result.</p>
+  <p>There’s a tempting fix. Draw a bigger fence. At 600 feet, our 30-second miss rate fell to 38.5%. In a depot, that bigger polygon might also cover the public road. A truck waiting at a traffic light could now look like a customer visit. Our freeway experiment measures missed observations only. It can’t tell you how many false arrivals a wider fence would create.</p>
+  <p>For a busy site, consider two boundaries. A wide approach zone can tell the yard a truck is nearby. A tighter zone, paired with a dwell rule or a gate scan, can record arrival. A signed delivery belongs in a separate record. Each answers a different question.</p>
+</div>
+<figure class="wide-block product">
+  <a href="../feature/geofence.png" target="_blank" rel="noopener"><img loading="lazy" width="1919" height="942" src="../feature/geofence.webp" alt="Open VTS Landmarks Studio with a rectangular geofence spanning city streets and buildings on a demonstration map."></a>
+  <figcaption><strong>Read the boundary.</strong> In this Open VTS Landmarks Studio example, the polygon includes part of a street. Imagine following the street without stopping. Would that count as an arrival? <a target="_blank" rel="noopener" href="../feature/geofence.png">Open original screenshot ↗</a></figcaption>
 </figure>
-<p>Subtract 10:00:30 from 10:02:05. The position is 95 seconds old, past this exercise's 90-second threshold. Record 45 entered history at 10:01:04, only 61 seconds ago, yet carried the same observation time as 42. A badge based on the last insert would still look healthy. A badge based on socket activity could look healthier still.</p>
-<p>Show the last valid fix time beside the marker and recalculate age even when the stream is silent. Set the warning threshold from the expected reporting interval, parked mode, allowed transmission delay and consequences of acting on old data. If no valid fix has ever arrived, show “waiting for first fix” and omit the marker. Placing an unknown device at zero latitude and longitude creates a fictional route.</p>
-<small id="run">Step 05</small>
-<h2>Run the failure cases locally</h2>
-<a class="button" href="../lab/a01.zip" download>Download replay kit ↓</a>
-<p><a href="../lab/replay.py" download>Python script</a> · <a href="../lab/packets.ndjson" download>Eight records</a> · <a href="../lab/observed.txt">Run log</a></p>
-<p>Extract the lab archive into a new directory. Open a terminal there and run the command below using Python 3.10 or later with the standard <a href="https://docs.python.org/3/library/sqlite3.html">sqlite3 module</a>. On Windows you can use <code>py -3 replay.py</code>. There are no package installs, network calls or live device connections. Each run creates an empty in-memory database and discards it at exit.</p>
-<pre>python3 replay.py</pre>
-<p>Before running, predict the pin after each line. Look for just two advances and five distinct accepted rows. Local runs on Python 3.12.14 and 3.12.16 produced the same output with the supplied fixture. Times are fixed inputs. The events column counts queued rows, without implying browser delivery.</p>
-<pre>row  decision   history  pin  events
-  1  advance          1  41       1
-  2  retry            1  41       1
-  3  advance          2  42       2
-  4  late             3  42       2
-  5  no-fix           4  42       2
-  6  reject           4  42       2
-  7  tie              5  42       2
-  8  collision        5  42       2
-fix age 95s | last new record 61s ago | stale True
-PASS | malformed JSON rejected | outbox failure rolled back</pre>
-<p>Row six uses latitude 91°. Row seven has a new identity but ties the current fix time. Row eight reuses the original key with changed content. Two extra checks run after the table. One passes an incomplete JSON document to the decoder. The other installs a database trigger that aborts the next event insertion and attempts a newer valid position. The script checks that all three tables retain their prior state.</p>
-<p>Try one controlled change in a copy. On the fifth line of <code>packets.ndjson</code>, change <code>false</code> to <code>true</code>. Leave the coordinates alone. The script should stop at row five because it now advances to 43 while the embedded expectation says no-fix. That failure is useful. A quality flag can change position freshness without moving a single pixel. Restore the original before using the output as a baseline.</p>
-<small id="diagnose">Step 06</small>
-<h2>Find the first boundary that disagrees</h2>
-<p>Choose one affected device and one short UTC interval. Work with authorized, redacted evidence. Write down the observation identity, fix time, first receipt, commit outcome, event revision and last applied browser revision. Mark an unavailable value as unknown. Guessing a missing timestamp from the next stage can send the investigation in the wrong direction.</p>
-<table aria-label="GPS tracking symptoms and diagnostic checks">
-<thead>
-<tr>
-<th scope="col">Symptom</th>
-<th scope="col">Compare</th>
-<th scope="col">Next action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td data-label="Symptom">Bytes arrive, no record</td>
-<td data-label="Compare">Frame length and buffered suffix</td>
-<td data-label="Next action">Replay a split frame and a combined read. Verify checksum and length rules.</td>
-</tr>
-<tr>
-<td data-label="Symptom">Plausible point, wrong region</td>
-<td data-label="Compare">Raw signed values and normalized pair</td>
-<td data-label="Next action">Verify axis order and scale against a known location.</td>
-</tr>
-<tr>
-<td data-label="Symptom">Repeated route points</td>
-<td data-label="Compare">Identity, payload and receipt outcome</td>
-<td data-label="Next action">Simulate a lost receipt. Check the database uniqueness constraint.</td>
-</tr>
-<tr>
-<td data-label="Symptom">History grows, pin holds</td>
-<td data-label="Compare">Fix flag and observation time versus current</td>
-<td data-label="Next action">Classify no-fix, late and equal-time rows before restarting anything.</td>
-</tr>
-<tr>
-<td data-label="Symptom">Pin moves backwards</td>
-<td data-label="Compare">Committed fix time versus applied revision</td>
-<td data-label="Next action">Race two writes. Deliver an older update after a newer one.</td>
-</tr>
-<tr>
-<td data-label="Symptom">Fresh API, stale tab</td>
-<td data-label="Compare">Outbox age, relay progress and snapshot revision</td>
-<td data-label="Next action">Reconnect across a known update and verify snapshot recovery.</td>
-</tr>
-<tr>
-<td data-label="Symptom">Green status, old location</td>
-<td data-label="Compare">Last contact versus last valid fix</td>
-<td data-label="Next action">Stop updates and watch the age cross its threshold.</td>
-</tr>
-</tbody>
-</table>
-<p>If the pin is correct after refresh but wrong in an already open tab, compare that tab's applied revision with the snapshot for the same device and access scope. If the snapshot is already old, focus upstream. If it is current, inspect the relay and the client subscription before touching the device. With an Open VTS integration, check the <a href="https://openvts.io/resources/api-reference">public API reference</a> for authentication and response structure before comparing values. The lab's generated fields are local examples.</p>
-<h3>Close the incident with a replay</h3>
-<p>Save the smallest synthetic sequence that reproduces the symptom. Include the expected history count, final fix identity, position age and permitted side effects. Repeat the original order, then add a retry and a disconnect at the suspected boundary. A useful regression test can fail even when the final coordinates match, for example when an extra event would trigger a second notification.</p>
-<p>This exercise tests local parsing and transactional decisions only. It does not measure radio reception, disk durability, concurrent throughput, broker delivery, browser latency or Open VTS production behavior. For the wider system context, see the <a href="https://openvts.io/resources/guides-and-e-books/architecture-of-modern-gps-tracking">Open VTS architecture guide</a>. For the next engineering test, replace one simulated boundary with your own adapter and keep the same expected outcomes.</p>
-<small id="sources">References</small>
-<h2>Source notes</h2>
-<p>Documentation reviewed 27 December 2026. The fixture, warning threshold and acceptance rules are specific to this exercise.</p>
-<ul>
-<li><a href="https://openvts.io/resources/guides-and-e-books/architecture-of-modern-gps-tracking">Open VTS · Architecture of modern GPS tracking</a></li>
-<li><a href="https://openvts.io/resources/api-reference">Open VTS · API reference</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293 · TCP</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6455.html">RFC 6455 · WebSocket</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 · HTTP semantics</a></li>
-<li><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL · INSERT</a></li>
-<li><a href="https://docs.python.org/3/library/sqlite3.html">Python · SQLite interface</a></li>
-<li><a href="https://wiki.teltonika-gps.com/view/Codec">Device protocol · Codec 8 GPS element</a></li>
-</ul><a href="../">← All labs</a>
-</article></div>
+<div class="copy" id="packet">
+  <h2>One packet, six positions and two answers</h2>
+  <p>Go back to the timer that missed the crossing. The truck sent a message at second six and another at second 36. Keep that radio schedule. Change just one thing. Have the tracker save a position every five seconds and send the saved positions together.</p>
+  <p>This distinction is easy to miss on a specification sheet. In the <a href="https://wiki.teltonika-gps.com/view/FMC920_Data_acquisition_settings">FMC920 acquisition settings</a>, for example, the time between saved records and the time between attempts to send data have separate controls. The device can also take a reading because it has moved a certain distance, turned or changed speed. Two units with the same send period can produce different histories.</p>
+  <p>Suppose the last transmission was at second six. The next one arrives at second 36 with six observations. The fifth is the one we care about.</p>
+</div>
+<figure class="wide-block packet" aria-labelledby="packet-title">
+  <div class="eyebrow">03 &nbsp; / &nbsp; Packet to live map</div>
+  <h2 id="packet-title">Follow the point at 31 seconds</h2>
+  <div class="stage"><b>01</b><strong>Tracker</strong><span>Save every 5 seconds</span></div>
+  <div class="records">
+    <div><b>11 s</b><span>285.7 ft</span><small>Outside</small></div>
+    <div><b>16 s</b><span>437.9 ft</span><small>Outside</small></div>
+    <div><b>21 s</b><span>592.0 ft</span><small>Outside</small></div>
+    <div><b>26 s</b><span>750.6 ft</span><small>Outside</small></div>
+    <div class="inside"><b>31 s</b><span>920.5 ft</span><small>Inside</small></div>
+    <div><b>36 s</b><span>1,104.6 ft</span><small>Outside</small></div>
+  </div>
+  <div class="pipe"></div>
+  <div class="stage"><b>02</b><strong>Receiver</strong><span>One batch arrives at 36 s</span></div>
+  <div class="pipe"></div>
+  <div class="stage"><b>03</b><strong>Decoder</strong><span>Restore six time-stamped positions</span></div>
+  <div class="fork"></div>
+  <div class="branches">
+    <div><small>04A &nbsp; / &nbsp; History and events</small><strong>31 s &nbsp;·&nbsp; Inside</strong><span>Keep the fifth point. It documents the crossing.</span></div>
+    <div><small>04B &nbsp; / &nbsp; Current position</small><strong>36 s &nbsp;·&nbsp; Outside</strong><span>Move the pin to the sixth point. The truck has left.</span></div>
+  </div>
+  <figcaption>Example architecture using track 501. The distances come from video. The upload and processing steps are simulated. <a href="../study/batch.json" download>Inspect the JSON batch</a>.</figcaption>
+</figure>
+<div class="copy">
+  <p>The evidence now exists. A developer can still lose it with a perfectly reasonable optimization. If the decoder passes only the newest point to every downstream service, the map will be right and the crossing will vanish.</p>
+  <h3>At the receiver, count records as well as packets</h3>
+  <p>A TCP connection gives the listener an <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">ordered stream of bytes</a>. The listener has to find complete messages according to the device protocol. A read can end halfway through a message or include several. Once a complete frame arrives, verify its length and integrity fields, decode every record and compare the decoded count with the declared count where one exists.</p>
+  <p>That gives support teams a useful test. When the radio delivers one batch of six, can they find all six observation times in the next stage? A dashboard counting successful connections could stay green while five out of six positions disappear.</p>
+  <h3>Keep the time the truck was there</h3>
+  <p>Convert coordinates into a consistent order and unit, preserve the device’s fix-quality information and record both the observation time and the server receipt time. In this example the point at 31 seconds arrives five seconds later. Assigning the receipt time to all six points would erase their order and make the visit appear instantaneous.</p>
+  <p>Our <a href="../study/batch.json">sample envelope</a> uses feet from the start of the road section so you can check the calculation without a map provider. A real GPS tracker would usually supply latitude and longitude. The following is the last half of the teaching batch.</p>
+  <pre aria-label="Last three observations in the simulated batch"><code>{
+  "received_s": 36,
+  "points": [
+    {"t_s": 26, "y_ft": 750.604},
+    {"t_s": 31, "y_ft": 920.548},
+    {"t_s": 36, "y_ft": 1104.591}
+  ]
+}</code></pre>
+  <h3>Give history and the live map different jobs</h3>
+  <p>In the design above, accepted observations go into history once. Use a stable identity for each observation so a resend can’t create a second arrival. Evaluate the ordered records against the version of the geofence that applied at the time. Store any resulting event with a reference to its evidence.</p>
+  <p>For the map, select the newest valid fix. If a delayed batch adds the 31-second point after the browser has displayed second 36, history can gain a crossing without moving the truck backwards. Send the browser a revision it can compare with its current state. After a disconnect, fetch a fresh snapshot before applying newer updates.</p>
+  <p>There’s still a cost. At 36 seconds, the dispatcher learns about a visit that has already ended. That may be fine for reconciling a route at the end of a shift. It’s too late if the purpose was to send someone outside to meet the truck.</p>
+  <p>For the full system around that decision, see <a href="https://openvts.io/resources/blog/how-gps-tracking-software-works-vehicle-to-live-map">how Open VTS describes the path from receiver to live map</a>.</p>
+</div>
+<div class="copy" id="investigate">
+  <h2>When the map and the driver disagree</h2>
+  <p>Imagine a driver calls from the next stop. Dispatch has marked the previous visit as missed. The replay line runs through the customer’s yard. There’s no arrival event. Before changing the geofence or calling the customer, look for two timestamps.</p>
+  <h3>1. Find the last point before the gate and the first one after it</h3>
+  <p>Open the trip in Replay. Narrow the time window until you can identify the observations on either side of the site. Then inspect the records behind the line. How far apart are they? Could the entire visit have fallen between them?</p>
+</div>
+<figure class="wide-block product">
+  <a href="../feature/replay.png" target="_blank" rel="noopener"><img loading="lazy" width="1919" height="943" src="../feature/replay.webp" alt="Open VTS Replay with a route through Baltimore, a playback time and the current position in a sequence of 1,441 points."></a>
+  <figcaption><strong>Locate the time window.</strong> The Replay control shows position 559 of 1,441 in this demonstration. Scrub back to the relevant stretch, then compare the individual observations. <a target="_blank" rel="noopener" href="../feature/replay.png">Open original screenshot ↗</a></figcaption>
+</figure>
+<div class="copy">
+  <p>There’s a good reason to check. A mapping service can <a href="https://developers.google.com/maps/documentation/roads/snap">insert points along a likely road</a> to make sparse data look smooth. A spatial database can also tell you that a <a href="https://postgis.net/docs/ST_Intersects.html">line intersects a polygon</a>. Neither establishes that the device measured a <a href="https://postgis.net/docs/ST_Covers.html">point in that polygon</a>. On a freeway with one way through, an inferred crossing may be convincing. At a fork beside a depot, the same two endpoints could fit a journey down the public road.</p>
+  <h3>2. Check which observations survived</h3>
+  <p>Inspect the time, packet type and coordinates of each relevant log entry. Check what the time column means in your system and convert timestamps to a common time zone. When available, compare the device’s recorded positions with the decoded rows and the input to the event rule. A filter can discard a usable point before a geofence ever sees it.</p>
+</div>
+<figure class="wide-block product">
+  <a href="../feature/logs.png" target="_blank" rel="noopener"><img loading="lazy" width="1919" height="942" src="../feature/logs.webp" alt="The Logs tab in Open VTS shows location packet times, coordinates, speed and ignition state in a table below the map."></a>
+  <figcaption><strong>Read successive rows.</strong> The visible entries here are a minute apart and show the same coordinates. That tells us about these rows. It doesn’t establish the tracker’s moving schedule. <a target="_blank" rel="noopener" href="../feature/logs.png">Open original screenshot ↗</a></figcaption>
+</figure>
+<div class="copy">
+  <p class="credit">Images courtesy of Open VTS. These three original <a href="https://openvts.io/product/vehicle-tracking-software">product screenshots</a> use demonstration data from separate examples. They do not show the US‑101 experiment.</p>
+  <h3>3. Act on the first difference you find</h3>
+  <dl class="guide">
+    <dt>No useful fix between the two points</dt><dd>Check the moving and parked recording settings, signal quality and any gap in device storage. For this trip, mark the visit unconfirmed and look for independent evidence such as a gate record.</dd>
+    <dt>An inside point exists on the device but disappears on the server</dt><dd>Compare the batch count with the decoded count. Check validation, duplicate handling and position filters. Resend a test batch and confirm that the same records survive exactly once.</dd>
+    <dt>History has the point but no event appears</dt><dd>Check the polygon in force on that date, the previous state, boundary treatment, minimum dwell time and how the rule handles late points. A rule requiring two consecutive inside fixes will reject our one-point example.</dd>
+    <dt>The event exists but dispatch never saw it</dt><dd>Follow the event through delivery, recipient selection and browser recovery. Changing the tracker’s recording interval won’t fix a missed notification.</dd>
+  </dl>
+  <h2>A better test for your next fleet trial</h2>
+  <p>Choose a real entrance where the access road runs close to the yard. With permission, have a test vehicle drive past, enter briefly, then return and stop. Record the actual gate times independently. Repeat the passes at different points in the device’s recording cycle. Keep the same route when you change one setting.</p>
+  <p>Ask the supplier for four things from each run. Show the observations inside the boundary, the visits the system inferred, the alerts that reached dispatch and the delay from entry to notification. Include the drive-by in the score. Counting only true arrivals would reward a system that also flags every passing vehicle.</p>
+  <p>Saving a position every five seconds instead of every 30 multiplies the scheduled record count by six. For 1,000 vehicles moving eight hours each, that’s 5.76 million records a day instead of 960,000, before extra events or retries. Batching may reduce radio transmissions. The server still has six times as many positions to process.</p>
+  <p>One question cuts through a polished map demonstration. Stop the replay at the gate and ask, <strong>“Which point put this truck inside?”</strong></p>
+  <p>For truck 501, the answer might be second 35, second 31 or no point at all. The truck made the same trip every time.</p>
+</div>
+<section class="wide-block research" id="methods">
+  <div class="eyebrow">04 &nbsp; / &nbsp; Method and sources</div>
+  <h2>Run the US‑101 study</h2>
+  <p>The download includes the six-column source extract, a Python script, all 48 results, the 638 frames of track 501 and the simulated packet. Extract the files together and run <code>python3 measure.py</code> or <code>py -3 measure.py</code> on Windows. Python 3.10 or higher is sufficient. The script runs offline.</p>
+  <div class="actions"><a class="button" download href="../study/us101-study.zip">Download the study <span aria-hidden="true">↓</span></a><a href="https://github.com/princeagra21/open-vts-technical-labs/tree/main/study">Inspect the code ↗</a></div>
+  <h3>How we counted</h3>
+  <p>We selected every class 3 (truck) row at the US‑101 site in the <a href="https://data.transportation.gov/Automobiles/Next-Generation-Simulation-NGSIM-Vehicle-Trajector/8ect-6jqj">US DOT data portal</a>. Our six fields yielded 99,607 rows, including 13,136 exact repeats. Removing those repeats left 86,471 frames. We grouped rows by vehicle ID, recording time origin and reported track length. All 137 tracks were continuous, with no conflicting positions for a frame. Track counts describe passages, not independently verified vehicle identities.</p>
+  <p>We treated the front center of each vehicle as its reference point and used distance along the road, <code>local_y</code>, in feet. The primary strip began at 800 ft inclusive and ended at 1,100 ft exclusive, a length of 91.44 meters. All 137 tracks began before it and ended beyond it. The shortest run of inside frames lasted 5.2 seconds and the longest 28.9. We selected the lowest ID among the four tracks at the 8.4-second median.</p>
+  <p>We enumerated each possible timer start at the video’s 0.1-second resolution. We checked the count independently by grouping inside frame indices by their remainder after division by the interval in frames. Both methods agreed for every combination of six strips and eight intervals. The 30-second result ranged from 66.6% to 69.7% missed when we moved the same 300-foot strip to three other positions.</p>
+  <h3>Where the result stops</h3>
+  <p>This is a resampling experiment on a historical freeway recording. The 41,100 cases reuse the same tracks. They are neither independent journeys nor a forecast of a fleet’s alert rate. Fifteen of the 30-second cases contained no retained frame anywhere in the short recording. Excluding those leaves 27,721 misses in 41,085 cases, still 67.5% rounded.</p>
+  <p>We required only one inside point. Requiring a preceding outside point within the clip would leave 6,142 qualifying 30-second cases. A deployed tracker may have earlier history, use motion triggers or report an onboard crossing. We did not model GPS error, loss of connectivity, filtering or individual vendors’ event engines. Open VTS production traffic was outside the study.</p>
+  <h3>Reading and data credits</h3>
+  <ul class="sources">
+    <li><a href="https://doi.org/10.21949/1504477">US Federal Highway Administration, NGSIM Vehicle Trajectories and Supporting Data</a> (2016). Provided through ITS DataHub, accessed December 27, 2026. <a href="../study/README.md">Query, fields and reproducibility notes</a>.</li>
+    <li><a href="https://www.johnkrumm.net/_files/ugd/3e3382_35b2e9771e474e0a9fe0ba8e7a2c872b.pdf">Kien Nguyen and John Krumm on geofencing with sparse measurements</a> (PDF). Their research explores predicting crossings between observations. Our test counts observed points only.</li>
+    <li><a href="https://doi.org/10.1016/j.trb.2017.09.018">A critical evaluation of the NGSIM vehicle trajectory dataset</a> (2017). The authors document reconstruction errors. Treat the frame positions as a reference series, with uncertainty near boundaries.</li>
+    <li><a href="https://docs.aws.amazon.com/location/latest/developerguide/tracking-components.html">Position filtering and geofence evaluation</a>. Filtering is one reason stored positions and evaluated positions can differ.</li>
+  </ul>
+  <p class="credit">Open VTS Technical Labs selected and resampled the FHWA data and created the tables and data graphics. These materials retain the source <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0 license</a>. No agency endorsement is implied. The cover illustration and product images are separate.</p>
+  <p class="credit"><strong>Disclosure.</strong> Prince Rajput is affiliated with Open VTS, the maker of commercial, self-hosted GPS tracking software. The experiment uses public data and a standalone script.</p>
+</section>
+</article>
 </main>
-<footer><a href="../">Open VTS Technical Labs</a><span>Open VTS makes the commercial, closed-source tracking platform.</span><a href="#top">Back to top ↑</a>
+<footer class="wrap end">
+  <a class="brand" href="../"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="145" height="52"><span>Technical Labs</span></a>
+  <a href="#top">Back to top ↑</a>
 </footer>
 </body>
 </html>

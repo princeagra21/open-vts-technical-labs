@@ -1,15 +1,17 @@
 # Open VTS Technical Labs
 
-[Visit the labs](https://princeagra21.github.io/open-vts-technical-labs/) · [Read A01](https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/) · [Download the replay kit](https://princeagra21.github.io/open-vts-technical-labs/lab/a01.zip)
+[Visit the site](https://princeagra21.github.io/open-vts-technical-labs/) · [Read the study](https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/) · [Download the research kit](https://princeagra21.github.io/open-vts-technical-labs/study/us101-study.zip)
 
-## GPS Tracking Software Architecture: From Device Packet to Live Map
+## A01 · How a Truck Slips Between Two GPS Pings
 
-Why can a recent message leave the map showing an old location? Replay eight synthetic deliveries, including a retry, a late fix, a no-fix record and a conflicting identity. Inspect the history, position and event decisions at each step.
+This study resamples 137 video-derived truck trajectories from US‑101. Change the time of the first fix or the length of the geofence in the article. Compare the result with the source observations, then trace a six-record batch through a tracking system.
 
-Run `python3 lab/replay.py` from the repository root with Python 3.10 or later and SQLite. On Windows use `py -3 lab/replay.py`. No device, credentials, network connection or third-party packages are required.
+The [study directory](study/) contains the measurement script, input snapshot, derived tables, instructions and data attribution. Run `python3 study/measure.py` with Python 3.10+ and the standard library. The results describe a sampling model. They do not measure Open VTS production behavior.
 
-Compare the result with [the recorded output](lab/observed.txt). Expect five history rows, two queued changes, a 95-second-old fix and a passing rollback check. These results describe the educational model only. The commercial Open VTS platform is closed source.
+## Website
 
-## Preview and publish
+GitHub Pages serves static files from the root of `main`. The study and chart use local files, without analytics or a backend. For local preview run `python3 -m http.server 8000 --bind 127.0.0.1` and open <http://127.0.0.1:8000/>.
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1` here and open <http://127.0.0.1:8000/>. GitHub Pages serves the root of `main` directly. Keep the site index, canonical URLs and [sitemap](sitemap.xml) in sync when adding articles. Crawlers consult robots.txt at the site origin, so the project copy is informational.
+The official Open VTS screenshots use demonstration data. The cover is an AI-generated editorial illustration. Data and derived graphics are attributed and licensed in [the research notes](study/README.md). Inter is supplied under the [SIL Open Font License](feature/OFL.txt). Satoshi is served by Fontshare.
+
+Earlier A01 download links remain available in `lab/` for readers who saved the original Python exercise. The current study has its own data and method.

@@ -1,0 +1,31 @@
+{
+  "exercise": "synthetic upload envelope, real video-derived positions",
+  "track": 501,
+  "received_s": 36,
+  "points": [
+    {
+      "t_s": 11.0,
+      "y_ft": 285.738
+    },
+    {
+      "t_s": 16.0,
+      "y_ft": 437.921
+    },
+    {
+      "t_s": 21.0,
+      "y_ft": 591.994
+    },
+    {
+      "t_s": 26.0,
+      "y_ft": 750.604
+    },
+    {
+      "t_s": 31.0,
+      "y_ft": 920.548
+    },
+    {
+      "t_s": 36.0,
+      "y_ft": 1104.591
+    }
+  ]
+}
