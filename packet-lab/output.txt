@@ -1,0 +1,19 @@
+{
+  "vehicle": "Van 07",
+  "serial": 42,
+  "fixUtc": "2026-12-26T09:00:20Z",
+  "lat": 27.0,
+  "lng": 78.002,
+  "speedKph": 36,
+  "headingDeg": 90,
+  "satellites": 10,
+  "valid": true,
+  "receivedUtc": "2026-12-26T09:00:22Z"
+}
+Received   ID  Decision       History rows   Live fix   Longitude
+09:00:02   A   advance            1          09:00:00   78.0000
+09:00:22   C   advance            2          09:00:20   78.0020
+09:00:23   C   duplicate          2          09:00:20   78.0020
+09:00:26   B   history only       3          09:00:20   78.0020
+09:00:32   X   no fix             3          09:00:20   78.0020
+09:00:42   D   advance            4          09:00:40   78.0040
