@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>How GPS Tracking Software Can Miss a Geofence Crossing | Open VTS</title>
-  <meta name="description" content="We replayed 137 truck trajectories to test when GPS tracking software misses a geofence crossing. Change the timer, inspect the packet and reproduce the study.">
+  <title>GPS Tracking Software Architecture: From Device Packet to Live Map</title>
+  <meta name="description" content="Follow a GPS packet through the server, decoder, database and live map. See why a geofence crossing can disappear in a replay of 137 truck trajectories.">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
   <link rel="icon" href="../feature/openvts-icon-black.svg" type="image/svg+xml">
-  <meta property="og:title" content="How a Truck Slips Between Two GPS Pings">
+  <meta property="og:title" content="GPS Tracking Software Architecture: From Device Packet to Live Map">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
-  <meta property="og:description" content="We replayed 137 truck trajectories to test when GPS tracking software misses a geofence crossing. Change the timer, inspect the packet and reproduce the study.">
+  <meta property="og:description" content="Follow a GPS packet through the server, decoder, database and live map. See why a geofence crossing can disappear in a replay of 137 truck trajectories.">
   <meta property="og:site_name" content="Open VTS Technical Labs">
   <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/feature/highway.jpg">
   <meta property="og:image:width" content="1921">
   <meta property="og:image:height" content="819">
   <meta property="og:image:alt" content="A white tractor-trailer on a dark freeway, seen from above. Editorial illustration.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GPS Tracking Software Architecture: From Device Packet to Live Map">
+  <meta name="twitter:description" content="Follow a GPS packet through the server, decoder, database and live map. See why a geofence crossing can disappear in a replay of 137 truck trajectories.">
   <meta name="author" content="Prince Rajput (Open VTS)">
   <meta property="article:published_time" content="2026-12-27">
   <link rel="preload" href="../feature/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +30,7 @@
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "How a Truck Slips Between Two GPS Pings",
+  "headline": "GPS Tracking Software Architecture: From Device Packet to Live Map",
   "datePublished": "2026-12-27",
   "dateModified": "2026-12-27",
   "author": {
@@ -48,7 +50,7 @@
   ],
   "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/",
   "inLanguage": "en",
-  "description": "We replayed 137 truck trajectories to test when GPS tracking software misses a geofence crossing. Change the timer, inspect the packet and reproduce the study.",
+  "description": "Follow a GPS packet through the server, decoder, database and live map. See why a geofence crossing can disappear in a replay of 137 truck trajectories.",
   "image": "https://princeagra21.github.io/open-vts-technical-labs/feature/highway.jpg",
   "publisher": {
     "@type": "Organization",
@@ -72,9 +74,9 @@
 <main id="main">
 <article>
 <header class="wrap opening">
-  <div class="eyebrow">Study 01 <span class="slash">/</span> GPS tracking software</div>
-  <h1>How a Truck Slips<br class="wide"> Between Two GPS Pings</h1>
-  <p class="standfirst">We replayed 137 truck trajectories from a Los Angeles freeway. With a GPS position saved every 30 seconds, more than two thirds of our test cases had no recorded point inside a 300-foot geofence.</p>
+  <div class="eyebrow">Study 01 <span class="slash">/</span> Platform engineering</div>
+  <h1>GPS Tracking Software Architecture: From Device Packet to Live Map</h1>
+  <p class="standfirst">How can a fleet map show the right location and still miss a crossing? We traced one packet from the tracker to the screen and replayed 137 truck trajectories to find out.</p>
   <div class="byline"><span>By <strong>Prince Rajput</strong> &nbsp;·&nbsp; Open VTS</span><time datetime="2026-12-27">December 27, 2026</time></div>
 </header>
 <figure class="wrap hero">
@@ -87,7 +89,10 @@
   <p>In our replay, that second decides whether a dispatcher gets a recorded point inside the checkpoint.</p>
   <p>Set a tracker to save a position at five seconds and again at 35. The first point falls short of the checkpoint. The second lands inside. Start the same timer one second later, and the tracker sees the truck before the checkpoint and just beyond it. A line drawn between the dots runs straight through the zone. Neither dot is in it.</p>
   <p>A geofence is a boundary drawn on a map. GPS tracking software can check each incoming point against that boundary. In our example, both trackers deliver every packet on time and both maps can draw a convincing route. Only one tracker supplies an inside point.</p>
-  <p>The truck is real. We added the checkpoint.</p>
+  <h2>How GPS tracking software turns a packet into a live map</h2>
+  <p>A tracker saves positions and sends them over a cellular network, sometimes several in one packet. A server listener assembles the message. A protocol decoder extracts each observation and converts the coordinates, time and fix quality into a common format. The database keeps that history. From there, the data takes two paths.</p>
+  <p>The map needs the newest valid position. The geofence rule needs the sequence of positions that led up to it. If the server keeps only the last point in a batch, the map can be exactly right while the arrival log is empty. You can <a href="#packet">follow all six positions in our example packet</a> to see where those paths split.</p>
+  <p>But what if the missing point never made it into a packet? To isolate that question, we started with a real truck and added a virtual checkpoint.</p>
   <p>On June 15, 2005, researchers filmed southbound traffic on US‑101 in Los Angeles for the Federal Highway Administration. They reconstructed the position of each vehicle ten times a second. Two decades later, the <a href="https://doi.org/10.21949/1504477">public NGSIM dataset</a> lets us do something a fleet manager usually can’t do after a disputed trip. We can go back and examine the moments a slower tracker would have skipped.</p>
   <p>We laid a virtual strip 300 feet long across all lanes, then modeled a tracker that saves positions on a fixed timer. We used a deliberately simple rule. A passage counts as observed if at least one saved point falls inside the strip. That’s a lower bar than requiring an entry alert, a stop or proof of delivery.</p>
   <p>Our opening truck, track 501 in the data, spent about 8.4 seconds inside the strip, which ran from the 800-foot mark to the 1,100-foot mark. That was the median across all 137 passages. Try moving its clock.</p>
@@ -143,7 +148,7 @@
   <figcaption>Open VTS analysis of FHWA data. Each interval includes every possible 0.1 s offset. The chart shows six of eight intervals. <a href="../study/results.csv" download>Get the full results</a>.</figcaption>
 </figure>
 <div class="copy">
-  <h2>The number to ask for before buying a tracker</h2>
+  <h2>How to choose a GPS recording interval</h2>
   <p>Start with the shortest visit you need to detect. How many seconds does a vehicle spend inside the part of the site that matters? Then ask which setting controls how often the tracker saves a fix during that window.</p>
   <p>At 36 km/h, a truck covers ten meters in a second. A straight pass through a 40-meter approach lane gives the tracker four seconds. With one fix every ten seconds and a uniformly shifted timer, four of those ten seconds offer a chance to land a fix inside. The other six leave the gate invisible to a point check.</p>
   <div class="formula"><span>For one uninterrupted passage</span><strong>Chance of a point inside ≈<br>time in zone ÷ recording interval</strong><span>Cap the answer at 100%. This assumes evenly spaced valid fixes and a random start time.</span></div>
@@ -156,7 +161,7 @@
   <figcaption><strong>Read the boundary.</strong> In this Open VTS Landmarks Studio example, the polygon includes part of a street. Imagine following the street without stopping. Would that count as an arrival? <a target="_blank" rel="noopener" href="../feature/geofence.png">Open original screenshot ↗</a></figcaption>
 </figure>
 <div class="copy" id="packet">
-  <h2>One packet, six positions and two answers</h2>
+  <h2>From the device packet to the live map</h2>
   <p>Go back to the timer that missed the crossing. The truck sent a message at second six and another at second 36. Keep that radio schedule. Change just one thing. Have the tracker save a position every five seconds and send the saved positions together.</p>
   <p>This distinction is easy to miss on a specification sheet. In the <a href="https://wiki.teltonika-gps.com/view/FMC920_Data_acquisition_settings">FMC920 acquisition settings</a>, for example, the time between saved records and the time between attempts to send data have separate controls. The device can also take a reading because it has moved a certain distance, turned or changed speed. Two units with the same send period can produce different histories.</p>
   <p>Suppose the last transmission was at second six. The next one arrives at second 36 with six observations. The fifth is the one we care about.</p>
@@ -189,7 +194,7 @@
   <h3>At the receiver, count records as well as packets</h3>
   <p>A TCP connection gives the listener an <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">ordered stream of bytes</a>. The listener has to find complete messages according to the device protocol. A read can end halfway through a message or include several. Once a complete frame arrives, verify its length and integrity fields, decode every record and compare the decoded count with the declared count where one exists.</p>
   <p>That gives support teams a useful test. When the radio delivers one batch of six, can they find all six observation times in the next stage? A dashboard counting successful connections could stay green while five out of six positions disappear.</p>
-  <h3>Keep the time the truck was there</h3>
+  <h3>Normalize coordinates and keep the original fix time</h3>
   <p>Convert coordinates into a consistent order and unit, preserve the device’s fix-quality information and record both the observation time and the server receipt time. In this example the point at 31 seconds arrives five seconds later. Assigning the receipt time to all six points would erase their order and make the visit appear instantaneous.</p>
   <p>Our <a href="../study/batch.json">sample envelope</a> uses feet from the start of the road section so you can check the calculation without a map provider. A real GPS tracker would usually supply latitude and longitude. The following is the last half of the teaching batch.</p>
   <pre aria-label="Last three observations in the simulated batch"><code>{
@@ -200,14 +205,14 @@
     {"t_s": 36, "y_ft": 1104.591}
   ]
 }</code></pre>
-  <h3>Give history and the live map different jobs</h3>
+  <h3>Store the route and update the live map</h3>
   <p>In the design above, accepted observations go into history once. Use a stable identity for each observation so a resend can’t create a second arrival. Evaluate the ordered records against the version of the geofence that applied at the time. Store any resulting event with a reference to its evidence.</p>
   <p>For the map, select the newest valid fix. If a delayed batch adds the 31-second point after the browser has displayed second 36, history can gain a crossing without moving the truck backwards. Send the browser a revision it can compare with its current state. After a disconnect, fetch a fresh snapshot before applying newer updates.</p>
   <p>There’s still a cost. At 36 seconds, the dispatcher learns about a visit that has already ended. That may be fine for reconciling a route at the end of a shift. It’s too late if the purpose was to send someone outside to meet the truck.</p>
   <p>For the full system around that decision, see <a href="https://openvts.io/resources/blog/how-gps-tracking-software-works-vehicle-to-live-map">how Open VTS describes the path from receiver to live map</a>.</p>
 </div>
 <div class="copy" id="investigate">
-  <h2>When the map and the driver disagree</h2>
+  <h2>How to investigate a missing geofence alert</h2>
   <p>Imagine a driver calls from the next stop. Dispatch has marked the previous visit as missed. The replay line runs through the customer’s yard. There’s no arrival event. Before changing the geofence or calling the customer, look for two timestamps.</p>
   <h3>1. Find the last point before the gate and the first one after it</h3>
   <p>Open the trip in Replay. Narrow the time window until you can identify the observations on either side of the site. Then inspect the records behind the line. How far apart are they? Could the entire visit have fallen between them?</p>

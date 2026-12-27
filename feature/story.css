@@ -31,7 +31,7 @@ h3{font-size:clamp(23px,2.2vw,30px);margin:46px 0 16px;line-height:1.2}
 .eyebrow::before{content:"";width:25px;height:2px;background:currentColor}
 .slash{color:#949494;font-weight:400}
 .opening{padding:clamp(50px,5vw,78px) 0 38px}
-.opening h1{margin:25px 0 26px}
+.opening h1{margin:25px 0 26px;font-size:clamp(40px,5.05vw,75px);line-height:1.06;letter-spacing:-.047em}
 .standfirst{max-width:865px;color:#393939;font-size:clamp(20px,1.75vw,26px);line-height:1.46;letter-spacing:-.021em;text-wrap:pretty}
 .byline{font-size:14px;gap:24px;color:#535353;margin-top:28px}
 .byline strong{color:var(--ink)}
@@ -132,7 +132,7 @@ dd+dt{border-top:1px solid #d0d0d0}
 .lead{display:grid;grid-template-columns:1.42fr 1fr;gap:5%;align-items:center;border-block:1px solid var(--rule);padding:44px 0}
 .lead>a{height:100%}
 .lead img{height:100%;object-fit:cover;object-position:50% 50%}
-.lead h2{font-size:clamp(34px,3.65vw,54px);margin:18px 0}
+.lead h2{font-size:clamp(32px,2.9vw,44px);margin:18px 0}
 .lead p{margin-bottom:24px}
 .about{display:grid;grid-template-columns:1fr 2fr;gap:5%;padding:54px 0 0}
 .about h2{font-size:32px}
@@ -156,7 +156,7 @@ dd+dt{border-top:1px solid #d0d0d0}
   .brand img{width:114px;margin-left:-5px}
   .brand span{margin-left:7px;padding-left:11px}
   .home-link,.wide{display:none}
-  .opening h1{font-size:clamp(42px,8.6vw,62px);margin:20px 0}
+  .opening h1{font-size:clamp(36px,7.4vw,51px);margin:20px 0}
   .opening{padding:42px 0 26px}
   .eyebrow{font-size:11px;gap:8px}
   .eyebrow::before{width:17px}
@@ -207,7 +207,7 @@ dd+dt{border-top:1px solid #d0d0d0}
   .jump a{font-size:11.5px}
   .eyebrow{font-size:10px;letter-spacing:.075em}
   .copy{font-size:17px}
-  .opening h1{font-size:clamp(35px,10.8vw,44px)}
+  .opening h1{font-size:clamp(30px,8.8vw,36px)}
   .standfirst{font-size:18px}
   .branches strong{font-size:18px}
   .branches>div{padding:12px 9px}

@@ -2,7 +2,7 @@
 
 [Visit the site](https://princeagra21.github.io/open-vts-technical-labs/) · [Read the study](https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/) · [Download the research kit](https://princeagra21.github.io/open-vts-technical-labs/study/us101-study.zip)
 
-## A01 · How a Truck Slips Between Two GPS Pings
+## A01 · GPS Tracking Software Architecture: From Device Packet to Live Map
 
 This study resamples 137 video-derived truck trajectories from US‑101. Change the time of the first fix or the length of the geofence in the article. Compare the result with the source observations, then trace a six-record batch through a tracking system.
 
