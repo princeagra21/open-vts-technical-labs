@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPS Tracking Software Architecture: From Device Packet to Live Map | Open VTS Technical Labs</title>
+<meta name="description" content="Replay eight telemetry records in Python and SQLite. Diagnose duplicate packets, stale map pins, delayed fixes and failed event writes.">
+<link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
+<meta property="og:title" content="GPS Tracking Software Architecture: From Device Packet to Live Map">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/">
+<meta property="og:description" content="Replay eight telemetry records in Python and SQLite. Diagnose duplicate packets, stale map pins, delayed fixes and failed event writes.">
+<meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/art/cover.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="The tracker repeats old coordinates after losing its GPS fix. The map keeps the last valid position.">
+<meta property="og:site_name" content="Open VTS Technical Labs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Prince Rajput (Open VTS)">
+<meta property="article:published_time" content="2026-12-27">
+<link rel="icon" href="../art/mark.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "GPS Tracking Software Architecture: From Device Packet to Live Map",
+  "datePublished": "2026-12-27",
+  "author": {
+    "@type": "Person",
+    "name": "Prince Rajput",
+    "affiliation": {
+      "@type": "Organization",
+      "name": "Open VTS"
+    }
+  },
+  "mainEntityOfPage": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/",
+  "articleSection": "Platform engineering",
+  "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-software-architecture-from-device-packet-to-live-map/",
+  "inLanguage": "en",
+  "description": "Replay eight telemetry records in Python and SQLite. Diagnose duplicate packets, stale map pins, delayed fixes and failed event writes.",
+  "image": "https://princeagra21.github.io/open-vts-technical-labs/art/cover.png",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Open VTS",
+    "url": "https://openvts.io/"
+  }
+}
+</script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top"><a class="skip" href="#content">Skip to content</a>
+<header><a href="../"><b>Open VTS</b> / Labs</a><a href="../lab/a01.zip" download>Download lab ↓</a>
+</header>
+<main id="content">
+<section>
+<small>A01 &nbsp; / &nbsp; Platform engineering</small>
+<h1>GPS Tracking Software Architecture: From Device Packet to Live Map</h1>
+<div><span>By <strong>Prince Rajput</strong> (Open VTS)</span> · <time datetime="2026-12-27">27 December 2026</time> · 12 min read</div>
+</section>
+<div class="layout">
+<aside aria-label="Article contents"><strong>In this lab</strong><a href="#trace">01 &nbsp; Transport</a><a href="#decode">02 &nbsp; Decode</a><a href="#store">03 &nbsp; Storage</a><a href="#events">04 &nbsp; Live delivery</a><a href="#run">05 &nbsp; Run the lab</a><a href="#diagnose">06 &nbsp; Diagnostics</a><a href="#sources">References</a>
+</aside>
+<article>
+<p>A dispatcher sees a recent message from a van. The map still shows the loading bay. On refresh, the van briefly jumps back down the access road. Should someone call the driver, restart the listener or clear the browser cache?</p>
+<p>Start with a smaller question. Which observation does that pin represent? If the answer is “the last packet,” a delayed upload can move the van backwards. If the answer is “the last coordinates,” a tracker repeating an old fix can make a stationary marker look freshly verified. Either mistake can survive a perfectly healthy network connection.</p>
+<p>We'll follow one synthetic position through a GPS tracking system and try to break the result. By the end you can reproduce a stale marker, explain why five stored records produced only two position changes, and tell a storage failure from a delivery failure using evidence at each boundary.</p>
+<figure><a href="../art/cover.svg"><img src="../art/cover.svg" width="800" height="500" alt="A no-fix report repeats coordinates from an earlier valid fix."></a>
+<figcaption>Record 43 arrives with numbers in both coordinate fields. The marker keeps the last valid fix, record 42. The street sketch is illustrative. <a href="../art/cover.svg">Enlarge ↗</a>
+</figcaption>
+</figure>
+<blockquote><strong>The model</strong><br>The Open VTS team designed this exercise to demonstrate how a tracking system can handle delayed records. All packets, clocks and locations are synthetic. The executable portion starts at a complete application record and ends at a database outbox. Transport and browser behavior are design examples.</blockquote>
+<small id="trace">Step 01</small>
+<h2>Decide what the receiver can promise</h2>
+<p>Imagine a tracker submitting record 41 at 10:00:00 UTC. The listener receives it two seconds later. In our example, the tracker wants an application receipt before removing that observation from its retry queue. The important design choice is when the receiver earns the right to send that receipt.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">RFC 9293 §2.2</a> describes an ordered stream of bytes. One read could contain half a record, three records, or the tail of one followed by the start of another. A TCP acknowledgement tells you about progress through that stream. The operating system can acknowledge bytes while the application is still waiting for the end of a frame.</p>
+<p>For the downloadable example each line ends a JSON record. In a streaming implementation keep an incomplete suffix between reads, extract all complete lines, enforce a maximum record size and expire unfinished frames. Before deployment, split the same test input at every byte boundary and compare the resulting record sequence with the unsplit input. Include two complete lines in a single read. A test using one write and one read can hide both errors.</p>
+<figure><a href="../art/sequence.svg"><img src="../art/sequence.svg" width="800" height="630" loading="lazy" alt="Tracker sends bytes to listener. Storage commits before application receipt and the relay reads pending changes for the map."></a>
+<figcaption>¹ TCP progress is shown schematically. Its timing can vary. ² The application receipt follows commit in this design. A separate API reads state for reconciliation. <a href="../art/sequence.svg">Enlarge ↗</a>
+</figcaption>
+</figure>
+<p>Real trackers may use a length field, binary payload, record count and checksum. Follow the particular protocol's framing and response rules. For a multi-record frame, specify whether an acknowledgement covers the entire batch or a count. If you commit one record and acknowledge ten, a successful network exchange can conceal nine missing observations.</p>
+<p>Here the receipt means the accepted record and any corresponding position change have committed together. A crash after commit but before the response can still produce a retry. Acknowledge an identical retry according to the protocol while suppressing a second write. A failed transaction cannot earn the same success response. For a permanently malformed record, define a bounded error path so the same bad input cannot occupy a connection indefinitely.</p>
+<p>If a gateway submits HTTP requests, give each observation a stable identity across submissions. A timeout leaves the caller uncertain about the outcome. The retry guidance in <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP Semantics §9.2.2</a> matters particularly for POST. An endpoint that treats each attempt as new work can duplicate downstream alerts even if the final pin looks correct.</p>
+<small id="decode">Step 02</small>
+<h2>Decode once and retain the evidence</h2>
+<p>Here is the first line of the fixture, expanded for readability. It uses an invented device format. The narrow contract keeps the experiment easy to inspect with a text editor.</p>
+<pre>{
+  "device": "demo",
+  "boot": 7,
+  "seq": 41,
+  "utc": "2026-01-15T10:00:00Z",
+  "fix": true,
+  "lat_e7": 286135000,
+  "lon_e7": 772090000
+}</pre>
+<p>The decoder expects a demo device, integer boot and sequence numbers, a UTC timestamp at second precision, a boolean fix flag and signed integer coordinates in ten-millionths of a degree. Dividing by 10,000,000 yields latitude 28.6135 and longitude 77.2090. In a longitude-first geometry interface that pair becomes [77.2090, 28.6135]. Reversing it can pass both range checks and place the marker thousands of kilometres away.</p>
+<p>Use a known control point to check axis order, sign and scale together. Include a negative longitude and a point on the equator in your adapter tests. A condition like “if latitude” silently discards a legitimate zero. Conversely, numeric coordinates within range establish only that a pair is representable. They say little about whether the receiver had a fresh satellite solution.</p>
+<p>For a concrete protocol example, the <a href="https://wiki.teltonika-gps.com/view/Codec">Codec 8 GPS element specification</a> describes how a record without a valid fix can carry earlier longitude, latitude and altitude values while other fields become zero. This is why row five retains the previous coordinates. The explicit <code>fix</code> boolean is our adapter's simplified output. A different protocol may expose quality through status bits or a separate message. Never turn zero speed alone into a universal no-fix rule.</p>
+<p>Keep observation time and receipt time in separate columns. If a gateway reformats data, keep its transformation version with the accepted evidence so a later decoder change can be investigated. The lab keeps normalized fields plus re-serialized JSON. That JSON cannot establish the exact bytes on the wire. In a real diagnostic capture, restrict access and retention, redact identifiers and avoid copying route data into support tickets.</p>
+<p>A more subtle check concerns the clock. A future-dated valid fix can win every ordering comparison for hours. Compare device time with a trusted receipt clock and quarantine implausible future observations before updating current state. Set tolerance from measured clock behavior and reporting constraints. The fixture assumes a trusted clock and deliberately leaves that policy to the deployment.</p>
+<small id="store">Step 03</small>
+<h2>Separate history from the marker</h2>
+<p>Use three small collections. History answers “what distinct observations did we accept?” Current state answers “which valid fix should we display?” An outbox records changes waiting to be delivered. These questions have different answers as soon as a device reconnects with buffered work.</p>
+<p>Our record key combines device, boot and sequence. A repeated 41 with the same decoded payload is a retry. Reusing 41 with a different longitude is a collision. Suppressing both as harmless duplicates would hide a reset or a broken identity contract. The script reports the collision and leaves the original intact. Investigate conflicting payloads before allowing either version to replace prior evidence.</p>
+<p>In a shared service, scope the key to the authenticated tenant and device. Verify whether the counter wraps and whether a reboot identity survives a resend. If the device supplies neither a stable identifier nor a reliable sequence, document the ambiguity. Hashing only coordinates and time can collapse two genuine observations from a parked vehicle. An arrival timestamp has the opposite problem because every retry looks unique.</p>
+<figure><a href="../art/order.svg"><img src="../art/order.svg" width="800" height="420" loading="lazy" alt="Record 40 arrives after 42. History gains the earlier observation while position remains at 42."></a>
+<figcaption>Read the top row in arrival order. Read the route at the bottom in observation order. No-fix rows stay available for diagnostics. <a href="../art/order.svg">Enlarge ↗</a>
+</figcaption>
+</figure>
+<p>At 10:00:32 the listener gets record 42, observed at 10:00:30. Ten seconds later it gets record 40, observed at 09:59:30. Append 40 to history. A route query ordered by valid observation time now starts earlier. Current state remains 42. Any derived trip distance over that interval may need recalculation even though there is nothing to push to the marker.</p>
+<p>The rule here is strictly newer valid time. An equal timestamp remains in history and the incumbent wins. That is a deliberate simplification. If your device generates multiple observations per second, consider finer time resolution or an authoritative source sequence as a tie-breaker. Without one, the incumbent depends on arrival order. Rebuilding current state from a differently sorted export can change the answer.</p>
+<h3>What changes under concurrency?</h3>
+<p>The lab runs a single writer against an in-memory SQLite database. Copying its read-compare-write sequence into two independent workers can lose the newer fix. Both might read 41, decide to advance, then commit in reverse order. In PostgreSQL a conditional upsert can move the comparison into the conflicting row update. The following is illustrative SQL for a separate schema with a unique tenant and device pair and non-null fix time.</p>
+<pre>INSERT INTO position AS p
+  (tenant, device, fix_at, lat, lon)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (tenant, device) DO UPDATE
+SET fix_at = EXCLUDED.fix_at,
+    lat = EXCLUDED.lat,
+    lon = EXCLUDED.lon
+WHERE EXCLUDED.fix_at &gt; p.fix_at
+RETURNING tenant, device, fix_at, lat, lon;</pre>
+<p>Run this only for newly accepted valid fixes. In the same transaction, use the returned row to enqueue a position change. When the update condition fails, this statement returns no row, so it should create no position event. Check the exact <a href="https://www.postgresql.org/docs/current/sql-insert.html">INSERT and RETURNING semantics</a> against your server version. Test with two sessions and reverse the commit order before relying on a concurrent implementation.</p>
+<small id="events">Step 04</small>
+<h2>Deliver a change without replaying the wrong work</h2>
+<p>Suppose the database commits 42 and the process exits just before broadcasting. History and the state API now agree, but an open map can remain at 41. Publishing before commit just reverses the failure. A browser might display a point the database subsequently rolls back.</p>
+<p>The outbox gives a relay a committed list of work to retry. Our tiny table stores the observation key so the associated immutable row can be found in history. In a deployed relay, carry the relevant state revision in each message and record delivery progress. Reading the latest row every time an older event is retried can silently substitute a different position.</p>
+<p>A relay can crash after publishing and before recording success. Consumers should recognize previously handled event identities. A map can discard a message older than its applied revision. A notification service needs its own durable record of which business action it already performed. Keeping the right pin on screen says nothing about how many messages were sent to a driver.</p>
+<p>Consider a geofence crossing inferred from the newly arrived 40. For retrospective reporting, recompute the affected interval with neighboring fixes on both sides. For immediate dispatch, decide whether an old crossing still warrants action. Store the observation time alongside the decision time. Otherwise a reconstructed crossing can look like a live emergency.</p>
+<h3>Recover a disconnected map</h3>
+<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-7.2.3">WebSocket §7.2.3</a> describes recovery after abnormal closure, including backoff. Re-establishing a connection alone gives the client no knowledge of updates it missed. A practical recovery sequence is to subscribe and buffer changes, fetch an authorized snapshot with a revision, then apply buffered changes newer than that revision. Use the same revision scheme on both paths.</p>
+<p>Bound the buffer and start reconciliation again if it overflows. If revisions are contiguous for this subscription, a gap can trigger another snapshot. A globally increasing number shared by unrelated vehicles will naturally skip values for a filtered viewer. Treating every such skip as data loss can flood a healthy API. Sequence labels 41 and 42 here identify observations. They are not a general subscription cursor.</p>
+<figure><a href="../art/ages.svg"><img src="../art/ages.svg" width="800" height="390" loading="lazy" alt="At 10:02:05 the displayed fix is 95 seconds old while the last new record was accepted 61 seconds ago."></a>
+<figcaption>These intervals end at the same evaluation time. The second clock measures a new history write, excluding retries, rejections and collisions. <a href="../art/ages.svg">Enlarge ↗</a>
+</figcaption>
+</figure>
+<p>Subtract 10:00:30 from 10:02:05. The position is 95 seconds old, past this exercise's 90-second threshold. Record 45 entered history at 10:01:04, only 61 seconds ago, yet carried the same observation time as 42. A badge based on the last insert would still look healthy. A badge based on socket activity could look healthier still.</p>
+<p>Show the last valid fix time beside the marker and recalculate age even when the stream is silent. Set the warning threshold from the expected reporting interval, parked mode, allowed transmission delay and consequences of acting on old data. If no valid fix has ever arrived, show “waiting for first fix” and omit the marker. Placing an unknown device at zero latitude and longitude creates a fictional route.</p>
+<small id="run">Step 05</small>
+<h2>Run the failure cases locally</h2>
+<a class="button" href="../lab/a01.zip" download>Download replay kit ↓</a>
+<p><a href="../lab/replay.py" download>Python script</a> · <a href="../lab/packets.ndjson" download>Eight records</a> · <a href="../lab/observed.txt">Run log</a></p>
+<p>Extract the lab archive into a new directory. Open a terminal there and run the command below using Python 3.10 or later with the standard <a href="https://docs.python.org/3/library/sqlite3.html">sqlite3 module</a>. On Windows you can use <code>py -3 replay.py</code>. There are no package installs, network calls or live device connections. Each run creates an empty in-memory database and discards it at exit.</p>
+<pre>python3 replay.py</pre>
+<p>Before running, predict the pin after each line. Look for just two advances and five distinct accepted rows. Local runs on Python 3.12.14 and 3.12.16 produced the same output with the supplied fixture. Times are fixed inputs. The events column counts queued rows, without implying browser delivery.</p>
+<pre>row  decision   history  pin  events
+  1  advance          1  41       1
+  2  retry            1  41       1
+  3  advance          2  42       2
+  4  late             3  42       2
+  5  no-fix           4  42       2
+  6  reject           4  42       2
+  7  tie              5  42       2
+  8  collision        5  42       2
+fix age 95s | last new record 61s ago | stale True
+PASS | malformed JSON rejected | outbox failure rolled back</pre>
+<p>Row six uses latitude 91°. Row seven has a new identity but ties the current fix time. Row eight reuses the original key with changed content. Two extra checks run after the table. One passes an incomplete JSON document to the decoder. The other installs a database trigger that aborts the next event insertion and attempts a newer valid position. The script checks that all three tables retain their prior state.</p>
+<p>Try one controlled change in a copy. On the fifth line of <code>packets.ndjson</code>, change <code>false</code> to <code>true</code>. Leave the coordinates alone. The script should stop at row five because it now advances to 43 while the embedded expectation says no-fix. That failure is useful. A quality flag can change position freshness without moving a single pixel. Restore the original before using the output as a baseline.</p>
+<small id="diagnose">Step 06</small>
+<h2>Find the first boundary that disagrees</h2>
+<p>Choose one affected device and one short UTC interval. Work with authorized, redacted evidence. Write down the observation identity, fix time, first receipt, commit outcome, event revision and last applied browser revision. Mark an unavailable value as unknown. Guessing a missing timestamp from the next stage can send the investigation in the wrong direction.</p>
+<table aria-label="GPS tracking symptoms and diagnostic checks">
+<thead>
+<tr>
+<th scope="col">Symptom</th>
+<th scope="col">Compare</th>
+<th scope="col">Next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Symptom">Bytes arrive, no record</td>
+<td data-label="Compare">Frame length and buffered suffix</td>
+<td data-label="Next action">Replay a split frame and a combined read. Verify checksum and length rules.</td>
+</tr>
+<tr>
+<td data-label="Symptom">Plausible point, wrong region</td>
+<td data-label="Compare">Raw signed values and normalized pair</td>
+<td data-label="Next action">Verify axis order and scale against a known location.</td>
+</tr>
+<tr>
+<td data-label="Symptom">Repeated route points</td>
+<td data-label="Compare">Identity, payload and receipt outcome</td>
+<td data-label="Next action">Simulate a lost receipt. Check the database uniqueness constraint.</td>
+</tr>
+<tr>
+<td data-label="Symptom">History grows, pin holds</td>
+<td data-label="Compare">Fix flag and observation time versus current</td>
+<td data-label="Next action">Classify no-fix, late and equal-time rows before restarting anything.</td>
+</tr>
+<tr>
+<td data-label="Symptom">Pin moves backwards</td>
+<td data-label="Compare">Committed fix time versus applied revision</td>
+<td data-label="Next action">Race two writes. Deliver an older update after a newer one.</td>
+</tr>
+<tr>
+<td data-label="Symptom">Fresh API, stale tab</td>
+<td data-label="Compare">Outbox age, relay progress and snapshot revision</td>
+<td data-label="Next action">Reconnect across a known update and verify snapshot recovery.</td>
+</tr>
+<tr>
+<td data-label="Symptom">Green status, old location</td>
+<td data-label="Compare">Last contact versus last valid fix</td>
+<td data-label="Next action">Stop updates and watch the age cross its threshold.</td>
+</tr>
+</tbody>
+</table>
+<p>If the pin is correct after refresh but wrong in an already open tab, compare that tab's applied revision with the snapshot for the same device and access scope. If the snapshot is already old, focus upstream. If it is current, inspect the relay and the client subscription before touching the device. With an Open VTS integration, check the <a href="https://openvts.io/resources/api-reference">public API reference</a> for authentication and response structure before comparing values. The lab's generated fields are local examples.</p>
+<h3>Close the incident with a replay</h3>
+<p>Save the smallest synthetic sequence that reproduces the symptom. Include the expected history count, final fix identity, position age and permitted side effects. Repeat the original order, then add a retry and a disconnect at the suspected boundary. A useful regression test can fail even when the final coordinates match, for example when an extra event would trigger a second notification.</p>
+<p>This exercise tests local parsing and transactional decisions only. It does not measure radio reception, disk durability, concurrent throughput, broker delivery, browser latency or Open VTS production behavior. For the wider system context, see the <a href="https://openvts.io/resources/guides-and-e-books/architecture-of-modern-gps-tracking">Open VTS architecture guide</a>. For the next engineering test, replace one simulated boundary with your own adapter and keep the same expected outcomes.</p>
+<small id="sources">References</small>
+<h2>Source notes</h2>
+<p>Documentation reviewed 27 December 2026. The fixture, warning threshold and acceptance rules are specific to this exercise.</p>
+<ul>
+<li><a href="https://openvts.io/resources/guides-and-e-books/architecture-of-modern-gps-tracking">Open VTS · Architecture of modern GPS tracking</a></li>
+<li><a href="https://openvts.io/resources/api-reference">Open VTS · API reference</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293 · TCP</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6455.html">RFC 6455 · WebSocket</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 · HTTP semantics</a></li>
+<li><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL · INSERT</a></li>
+<li><a href="https://docs.python.org/3/library/sqlite3.html">Python · SQLite interface</a></li>
+<li><a href="https://wiki.teltonika-gps.com/view/Codec">Device protocol · Codec 8 GPS element</a></li>
+</ul><a href="../">← All labs</a>
+</article></div>
+</main>
+<footer><a href="../">Open VTS Technical Labs</a><span>Open VTS makes the commercial, closed-source tracking platform.</span><a href="#top">Back to top ↑</a>
+</footer>
+</body>
+</html>

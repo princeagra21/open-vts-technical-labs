@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+<title>Arrival order changes the route history</title>
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+<path d="M32 0H0V32" fill="none" stroke="#eceeef"/>
+</pattern>
+</defs>
+<rect width="800" height="100%" fill="#f7f8f8"/>
+<rect width="800" height="100%" fill="url(#grid)"/>
+<style>text{font:18px Arial,sans-serif;fill:#151819}.b{font-size:28px;font-weight:bold}.s{font:16px Consolas,monospace}.w{fill:white}</style>
+<text x="34" y="42" class="s">OPEN VTS  /  A01</text>
+<text x="765" y="42" text-anchor="end" class="s">FIG. 03 / 04</text>
+<text x="34" y="92" class="b">Arrival order changes the route history</text>
+<rect x="35" y="165" width="168" height="54" rx="10" stroke="#151819" fill="white"/>
+<text x="47" y="198" class="s">41  •  10:00:00</text>
+<path d="M119 219V250M119 279V293" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="35" y="293" width="168" height="54" rx="10" stroke="#151819" fill="#151819"/>
+<text x="55" y="326" class="w">41</text>
+<text x="95" y="326" class="w">start</text>
+<rect x="222" y="165" width="168" height="54" rx="10" stroke="#151819" fill="white"/>
+<text x="234" y="198" class="s">42  •  10:00:30</text>
+<path d="M306 219V293" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="222" y="293" width="168" height="54" rx="10" stroke="#151819" fill="#151819"/>
+<text x="242" y="326" class="w">42</text>
+<text x="282" y="326" class="w">move</text>
+<rect x="409" y="165" width="168" height="54" rx="10" stroke="#151819" fill="white"/>
+<text x="421" y="198" class="s">40  •  09:59:30</text>
+<path d="M493 219V293" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="409" y="293" width="168" height="54" rx="10" stroke="#151819" fill="#151819"/>
+<text x="429" y="326" class="w">42</text>
+<text x="469" y="326" class="w">hold</text>
+<rect x="596" y="165" width="168" height="54" rx="10" stroke="#151819" fill="white"/>
+<text x="608" y="198" class="s">43  •  no fix</text>
+<path d="M680 219V293" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="596" y="293" width="168" height="54" rx="10" stroke="#151819" fill="#151819"/>
+<text x="616" y="326" class="w">42</text>
+<text x="656" y="326" class="w">hold</text>
+<text x="35" y="145" class="s">RECEIVED   →   selected records</text>
+<text x="35" y="272" class="s">CURRENT FIX</text>
+<text x="35" y="390" class="">Route by fix time     40   →   41   →   42</text>
+</svg>

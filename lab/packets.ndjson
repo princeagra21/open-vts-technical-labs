@@ -1,0 +1,8 @@
+{"device":"demo","boot":7,"seq":41,"utc":"2026-01-15T10:00:00Z","fix":true,"lat_e7":286135000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":41,"utc":"2026-01-15T10:00:00Z","fix":true,"lat_e7":286135000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":42,"utc":"2026-01-15T10:00:30Z","fix":true,"lat_e7":286139000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":40,"utc":"2026-01-15T09:59:30Z","fix":true,"lat_e7":286131000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":43,"utc":"2026-01-15T10:01:00Z","fix":false,"lat_e7":286139000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":44,"utc":"2026-01-15T10:00:30Z","fix":true,"lat_e7":910000000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":45,"utc":"2026-01-15T10:00:30Z","fix":true,"lat_e7":286139000,"lon_e7":772090000}
+{"device":"demo","boot":7,"seq":41,"utc":"2026-01-15T10:00:00Z","fix":true,"lat_e7":286135000,"lon_e7":0}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 630" width="800" height="630">
+<title>One valid record, two acknowledgements</title>
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+<path d="M32 0H0V32" fill="none" stroke="#eceeef"/>
+</pattern>
+</defs>
+<rect width="800" height="100%" fill="#f7f8f8"/>
+<rect width="800" height="100%" fill="url(#grid)"/>
+<style>text{font:18px Arial,sans-serif;fill:#151819}.b{font-size:28px;font-weight:bold}.s{font:16px Consolas,monospace}.w{fill:white}</style>
+<text x="34" y="42" class="s">OPEN VTS  /  A01</text>
+<text x="765" y="42" text-anchor="end" class="s">FIG. 02 / 04</text>
+<text x="34" y="92" class="b">One valid record, two acknowledgements</text>
+<path d="M85 165V602" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="26" y="123" width="118" height="44" rx="10" stroke="#151819" fill="#151819"/>
+<text x="85" text-anchor="middle" y="151" class="w">Tracker</text>
+<path d="M241 165V602" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="182" y="123" width="118" height="44" rx="10" stroke="#151819" fill="#151819"/>
+<text x="241" text-anchor="middle" y="151" class="w">Listener</text>
+<path d="M397 165V602" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="338" y="123" width="118" height="44" rx="10" stroke="#151819" fill="#151819"/>
+<text x="397" text-anchor="middle" y="151" class="w">Store</text>
+<path d="M553 165V602" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="494" y="123" width="118" height="44" rx="10" stroke="#151819" fill="#151819"/>
+<text x="553" text-anchor="middle" y="151" class="w">Relay</text>
+<path d="M709 165V602" stroke="#91979a" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="650" y="123" width="118" height="44" rx="10" stroke="#151819" fill="#151819"/>
+<text x="709" text-anchor="middle" y="151" class="w">Map</text>
+<path d="M85 216H241l-10 -6m0 12l10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="91" y="206" class="s">01   stream bytes</text>
+<path d="M241 270H85l10 -6m0 12l-10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="91" y="260" class="s">02   TCP ACK¹</text>
+<path d="M241 324H397l-10 -6m0 12l10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="247" y="314" class="s">03   decode, save</text>
+<path d="M397 378H241l10 -6m0 12l-10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="247" y="368" class="s">04   commit</text>
+<path d="M241 432H85l10 -6m0 12l-10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="91" y="422" class="s">05   app receipt²</text>
+<path d="M397 486H553l-10 -6m0 12l10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="403" y="476" class="s">06   outbox read</text>
+<path d="M553 540H709l-10 -6m0 12l10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="559" y="530" class="s">07   push fix</text>
+<path d="M709 594H397l10 -6m0 12l-10 -6" stroke="#151819" stroke-width="2" fill="none" />
+<text x="403" y="584" class="s">08   API sync</text>
+</svg>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://princeagra21.github.io/open-vts-technical-labs/sitemap.xml
