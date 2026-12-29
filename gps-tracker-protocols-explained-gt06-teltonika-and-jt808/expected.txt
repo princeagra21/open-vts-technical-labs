@@ -1,0 +1,12 @@
+GT06 | 18 + 20 bytes | serials 002A, 002B | all 37 two-read splits OK
+Per read (completed frames, buffered bytes): [(0, 7), (1, 4), (1, 0)]
+Teltonika | 17-byte identity -> 01 | 45-byte Codec 8 -> 00000001
+JT/T 808-2019 | 0002 -> 8001 | own 0009 | reference 007E 0002 | result 00
+REJECT GT06 length
+REJECT GT06 CRC
+REJECT GT06 echo
+REJECT AVL response count
+REJECT AVL response count
+REJECT JT reference
+REJECT JT escape
+PASS | 3 families, 7 negative controls | offline synthetic examples only

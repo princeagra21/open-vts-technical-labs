@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPS Tracker Protocols Explained: GT06, Teltonika and JT808</title>
+  <meta name="description" content="See how GPS tracking device software reads GT06, Teltonika and JT808. Check TCP framing, device IDs and replies with an offline lab and a blank worksheet.">
+  <meta name="author" content="Prince Rajput (Open VTS)">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/">
+  <link rel="icon" href="../feature/openvts-icon-black.svg" type="image/svg+xml">
+  <meta property="og:title" content="GPS Tracker Protocols Explained: GT06, Teltonika and JT808">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/">
+  <meta property="og:site_name" content="Open VTS Technical Labs">
+  <meta property="og:description" content="See how GPS tracking device software reads GT06, Teltonika and JT808. Check TCP framing, device IDs and replies with an offline lab and a blank worksheet.">
+  <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/protocols.jpg">
+  <meta property="og:image:width" content="1921">
+  <meta property="og:image:height" content="819">
+  <meta property="og:image:alt" content="An open GPS tracker and a small server exchange signals across a model road with a white delivery van.">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GPS Tracker Protocols Explained: GT06, Teltonika and JT808">
+  <meta name="twitter:description" content="See how GPS tracking device software reads GT06, Teltonika and JT808. Check TCP framing, device IDs and replies with an offline lab and a blank worksheet.">
+  <meta name="twitter:image" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/protocols.jpg">
+  <meta name="twitter:image:alt" content="An open GPS tracker and a small server exchange signals across a model road with a white delivery van.">
+  <link rel="preload" href="../feature/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&amp;display=swap" media="screen">
+  <link rel="stylesheet" href="../feature/architecture.css">
+  <link rel="stylesheet" href="protocols.css">
+  <script defer src="reads.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "GPS Tracker Protocols Explained: GT06, Teltonika and JT808",
+  "description": "See how GPS tracking device software reads GT06, Teltonika and JT808. Check TCP framing, device IDs and replies with an offline lab and a blank worksheet.",
+  "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/",
+  "mainEntityOfPage": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/",
+  "datePublished": "2026-12-29",
+  "dateModified": "2026-12-29",
+  "author": {
+    "@type": "Person",
+    "name": "Prince Rajput",
+    "affiliation": {
+      "@type": "Organization",
+      "name": "Open VTS"
+    }
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Open VTS",
+    "url": "https://openvts.io/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://princeagra21.github.io/open-vts-technical-labs/feature/openvts-logo-primary-black.svg"
+    }
+  },
+  "image": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracker-protocols-explained-gt06-teltonika-and-jt808/protocols.jpg",
+  "articleSection": "Device integration",
+  "inLanguage": "en",
+  "citation": [
+    "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.1",
+    "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.7",
+    "https://github.com/openvtsofficial/gps-device-virtual-farm/blob/b1d132387e666af0db60bdf9a88e689fd0c469b3/src/simulator/gt06.js#L52-L81",
+    "https://wiki.teltonika-gps.com/view/Teltonika_Data_Sending_Protocols",
+    "https://wiki.teltonika-gps.com/view/FMC920_GPRS_settings",
+    "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20221220/mdsf/JT-T%20808-2019.pdf",
+    "https://openvts.io/free-tools/gps-device-diagnostic",
+    "https://openvts.io/product/supported-devices?q=FMC920"
+  ]
+}
+  </script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="brand" href="../" aria-label="Open VTS Technical Labs home"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="158" height="57"><span>Technical Labs</span></a>
+  <nav aria-label="Primary"><a href="../" class="home-link">All studies</a><a href="#lab">Packet lab <span aria-hidden="true">↓</span></a></nav>
+</header>
+<main id="main">
+<article>
+<header class="wrap opening">
+  <div class="eyebrow">Study B01 <span class="slash">/</span> Device integration</div>
+  <h1>GPS Tracker Protocols Explained: GT06, Teltonika and JT808</h1>
+  <p class="standfirst">A server replies with one byte, <code>01</code>. After a Teltonika device sends its ID, that can mean success. One message later, the very same reply can leave the tracker waiting.</p>
+  <div class="byline"><span>By <strong>Prince Rajput</strong> &nbsp;·&nbsp; Open VTS</span><time datetime="2026-12-29">December 29, 2026</time></div>
+</header>
+<figure class="wrap hero">
+  <img fetchpriority="high" width="1921" height="819" src="protocols.jpg" alt="An open GPS tracker and a small server exchange signals across a model road with a white delivery van.">
+  <figcaption>Concept illustration for Open VTS, created with AI.</figcaption>
+</figure>
+<nav class="jump" aria-label="In this article"><div class="wrap">
+  <a href="#port">Ports</a><a href="#gt06">GT06</a><a href="#teltonika">Teltonika</a><a href="#jt808">JT808</a><a href="#diagnostic">Diagnostic</a><a href="#lab">Offline lab</a>
+</div></nav>
+<div class="copy first">
+  <p>The first thing to ask when a tracker repeats an upload is which message the server thinks it answered.</p>
+  <p>GPS tracking device software has to find a whole message in a stream of bytes, associate it with a device and return the answer expected at that stage. In Teltonika’s <a href="https://wiki.teltonika-gps.com/view/Teltonika_Data_Sending_Protocols">TCP data exchange</a>, a single byte can accept the device identity. The next reply, when AVL acknowledgement is configured, is a four-byte count of records.</p>
+  <p>Use the three exchanges below to check a trace before changing a port. All values are hexadecimal unless labeled otherwise. Each pair of digits is one byte. The examples use synthetic identifiers ending in 42. You can <a href="#lab">run the lab offline</a> without a tracker, account or network connection.</p>
+</div>
+<figure class="wide-block workflow reply-guide">
+  <div class="eyebrow">01 &nbsp; / &nbsp; Open VTS protocol lab</div>
+  <h2>What should the server send back?</h2>
+  <div class="reply-list">
+    <a href="#gt06" class="serial">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="30" height="21" rx="3"/><path d="M11 13h7m-7 6h15M42 20v9a9 9 0 0 1-9 9H13m6-6-6 6 6 6"/><circle cx="28" cy="13" r="1.7"/></svg>
+      <small>GT06 · Login</small><strong>Echo the serial</strong><code>00 2A</code>
+    </a>
+    <a href="#teltonika" class="count">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12 24 4l19 8-19 8zM5 21l19 8 19-8M5 30l19 8 19-8"/></svg>
+      <small>Teltonika · AVL upload</small><strong>Return the record count</strong><code>00 00 00 01</code>
+    </a>
+    <a href="#jt808" class="heartbeat">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="6" width="42" height="33" rx="4"/><path d="M8 23h7l5-11 7 21 5-10h8"/></svg>
+      <small>JT/T 808 · Heartbeat</small><strong>Reference the request</strong><code>00 7E &nbsp; 00 02</code>
+    </a>
+  </div>
+  <figcaption>Select a protocol to inspect its synthetic exchange. GT06 and JT808 show fields from a longer reply. The Teltonika count is the complete response.</figcaption>
+</figure>
+<section class="copy" id="port">
+  <h2>What does a matching port tell you?</h2>
+  <p>Look up the hardware model in the <a href="https://openvts.io/product/supported-devices?q=FMC920">Open VTS device directory</a>. For the FMC920, the row gives you a candidate listener. A port is useful for routing a connection. It cannot tell you which firmware is installed, the codec selected on that device or which confirmations will release queued records.</p>
+</section>
+<figure class="wide-block product screen">
+  <a href="open-vts-fmc920.png" target="_blank" rel="noopener"><img src="open-vts-fmc920.png" width="2428" height="192" alt="The Open VTS directory shows Teltonika FMC920, protocol Teltonika and port 7511."></a>
+  <div class="directory-detail" aria-hidden="true">
+   <span style="aspect-ratio:316/192"><img src="open-vts-fmc920.png" width="2428" height="192" alt="" style="width:768.35443%;left:-5.69620%"></span>
+   <span style="aspect-ratio:190/192"><img src="open-vts-fmc920.png" width="2428" height="192" alt="" style="width:1277.89474%;left:-542.10526%"></span>
+   <span style="aspect-ratio:150/192"><img src="open-vts-fmc920.png" width="2428" height="192" alt="" style="width:1618.66667%;left:-1140.00000%"></span>
+  </div>
+  <figcaption><strong>Open VTS Supported Devices.</strong> The directory showed Teltonika and port <strong>7511</strong> on December 29, 2026. Verify the listener in your own deployment and record its configuration before comparing packets. <a href="open-vts-fmc920.png" target="_blank" rel="noopener">See the full row ↗</a></figcaption>
+</figure>
+<section class="copy">
+  <h3>Separate the two acknowledgements</h3>
+  <p>In a TCP trace, an acknowledgement (ACK) carries the next sequence number the receiver expects. It tells you about bytes received by the peer’s TCP stack. The tracker protocol has a separate conversation inside that stream. Look for <em>application payload</em> flowing back from the server. A TCP segment can carry both an ACK flag and response bytes. See <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.1">RFC 9293 §3.1</a>.</p>
+  <p>A read can end halfway through a frame or include the start of the next one. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.7">RFC 9293 §3.7</a> explains why message boundaries do not survive as TCP segment boundaries. Keep an independent buffer for each connection and direction. Retain the unused tail after extracting each complete message.</p>
+</section>
+<section class="copy" id="gt06">
+  <h2>GT06 uses the login serial to tie the reply to the request</h2>
+  <p>Start with the short login in Shenzhen Concox’s <cite>GPS Tracker Communication Protocol (GT06)</cite>, §§4 and 5.1. This profile begins with <code>78 78</code>. Its next byte counts the protocol number through the error check. Add five bytes for the two start bytes, the length field itself and the two end bytes.</p>
+  <p>The first login has a length of <code>0D</code>, or 13 in decimal. That makes 18 bytes on the wire. The type is <code>01</code>. Eight bytes hold the 15-digit terminal identity in binary-coded decimal (BCD), with a leading zero nibble. BCD stores a decimal digit in each half-byte. Here the last byte <code>42</code> represents the digits 4 and 2.</p>
+</section>
+<figure class="wide-block wire serial">
+  <div class="eyebrow">02 &nbsp; / &nbsp; GT06 login</div>
+  <h3 id="exchange-02">Follow serial 00 2A</h3>
+  <table aria-labelledby="exchange-02">
+    <thead><tr><th scope="col">Message</th><th scope="col">Synthetic bytes in hex</th><th scope="col">Highlighted field</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Tracker login<small>18 bytes</small></th>
+        <td><code data-hex="78 78 0D 01 00 00 00 00 00 00 00 42 00 2A 82 16 0D 0A"><span>78</span> <span>78</span> <span>0D</span> <span>01</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>42</span> <span class="run"><mark>00</mark> <mark>2A</mark></span> <span>82</span> <span>16</span> <span>0D</span> <span>0A</span></code></td>
+        <td><b>Request serial</b> Type 01 carries the terminal ID and serial.</td>
+      </tr>
+      <tr>
+        <th scope="row">Server reply<small>10 bytes</small></th>
+        <td><code data-hex="78 78 05 01 00 2A 46 0D 0D 0A"><span>78</span> <span>78</span> <span>05</span> <span>01</span> <span class="run"><mark>00</mark> <mark>2A</mark></span> <span>46</span> <span>0D</span> <span>0D</span> <span>0A</span></code></td>
+        <td><b>Echoed serial</b> Match both the message type and the serial.</td>
+      </tr>
+    </tbody>
+  </table>
+  <figcaption>The reply repeats type <strong>01</strong> and serial <strong>00 2A</strong>. The next two bytes, <strong>46 0D</strong>, are the reply’s error check. Only the final <strong>0D 0A</strong> closes this frame.</figcaption>
+</figure>
+<div class="copy">
+  <p>Both messages include a CRC, a cyclic redundancy check, over the length byte through the serial. Verify it before matching the reply. A perfectly valid reply to serial <code>00 2B</code> still leaves <code>00 2A</code> unanswered.</p>
+  <p>Now compare the <a href="https://github.com/openvtsofficial/gps-device-virtual-farm/blob/b1d132387e666af0db60bdf9a88e689fd0c469b3/src/simulator/gt06.js#L52-L81">Open VTS simulator’s GT06 login builder</a>. It adds two bytes, <code>00 01</code>, after the ID. Our second fixture follows that layout with serial <code>00 2B</code>. Its length byte becomes <code>0F</code> and the frame occupies 20 bytes. A reader hardcoded to consume 18 will cut off the ending. The two layouts illustrate why the profile matters even within one family.</p>
+</div>
+<figure id="stream" class="wide-block exhibit">
+  <div class="eyebrow">03 &nbsp; / &nbsp; Interactive stream exercise</div>
+  <h2>Find the boundary in 38 bytes</h2>
+  <p>Two synthetic logins arrive back to back. The application reads 7, 15 and 16 bytes. Try the second read and look at the four bytes that must stay in the buffer.</p>
+  <div class="read-buttons" hidden><button type="button" aria-pressed="false">Read 1 <span>7 bytes</span></button><button type="button" aria-pressed="true">Read 2 <span>15 bytes</span></button><button type="button" aria-pressed="false">Read 3 <span>16 bytes</span></button></div>
+  <div class="stream-head"><span>Login A · 18 bytes</span><span>Login B · 20 bytes</span></div>
+  <div class="bytebar" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+  <div class="bounds" aria-hidden="true"><span>0</span><span>18</span><span>38</span></div>
+  <div id="read-note" aria-live="polite" hidden></div>
+  <table><caption>Expected state at each read</caption><thead><tr><th scope="col">Read</th><th scope="col">Input</th><th scope="col">Completed</th><th scope="col">Left over</th></tr></thead>
+  <tbody><tr><th scope="row">1</th><td>7 bytes</td><td>None</td><td>7 bytes</td></tr>
+  <tr><th scope="row">2</th><td>15 bytes</td><td>Login A</td><td>4 bytes</td></tr>
+  <tr><th scope="row">3</th><td>16 bytes</td><td>Login B</td><td>0 bytes</td></tr></tbody></table>
+  <figcaption>Read 2 supplies the missing 11 bytes of A. The next four bytes, <strong>78 78 0F 01</strong>, belong to B. This is an artificial boundary test. A real device may wait for its login reply before sending anything else.</figcaption>
+</figure>
+<section class="copy" id="teltonika">
+  <h2>Teltonika changes the answer after identification</h2>
+  <p>Use the standard TCP exchange in Teltonika’s <a href="https://wiki.teltonika-gps.com/view/Teltonika_Data_Sending_Protocols">Data Sending Protocols</a>, under Codec 8 and communication over GPRS. This example assumes AVL confirmation. Automatic vehicle location (AVL) records can arrive in batches.</p>
+  <p>First read the two-byte identity length, <code>00 0F</code>. The next 15 bytes are ASCII digits representing the equipment identifier, or IMEI. The ending is now <code>34 32</code>. Those are the ASCII codes for 4 and 2, the same two digits GT06 packed into one byte. The accepting server replies <code>01</code>.</p>
+</section>
+<figure class="wide-block wire count">
+  <div class="eyebrow">04 &nbsp; / &nbsp; Teltonika over TCP</div>
+  <h3 id="exchange-04">One identity, then one record</h3>
+  <table aria-labelledby="exchange-04">
+    <thead><tr><th scope="col">Message</th><th scope="col">Synthetic bytes in hex</th><th scope="col">Highlighted field</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Device identity<small>17 bytes</small></th>
+        <td><code data-hex="00 0F 30 30 30 30 30 30 30 30 30 30 30 30 30 34 32"><span>00</span> <span>0F</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span>30</span> <span class="run"><mark>34</mark> <mark>32</mark></span></code></td>
+        <td><b>ASCII digits</b> 34 and 32 encode the final two digits, 4 and 2.</td>
+      </tr>
+      <tr>
+        <th scope="row">Accept identity<small>1 byte</small></th>
+        <td><code data-hex="01"><mark>01</mark></code></td>
+        <td><b>One-byte acceptance</b> The tracker can now send records.</td>
+      </tr>
+      <tr>
+        <th scope="row">Codec 8 upload<small>45 bytes</small></th>
+        <td><code data-hex="00 00 00 00 00 00 00 21 08 01 00 00 01 8C C2 51 F4 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 F1 94"><span>00</span> <span>00</span> <span>00</span> <span>00</span> <span class="run"><mark>00</mark> <mark>00</mark> <mark>00</mark> <mark>21</mark></span> <span>08</span> <span>01</span> <span>00</span> <span>00</span> <span>01</span> <span>8C</span> <span>C2</span> <span>51</span> <span>F4</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>01</span> <span class="run"><span>00</span> <span>00</span> <span>F1</span> <span>94</span></span></code></td>
+        <td><b>Data field length</b> 21 in hex means 33 bytes, including both counts.</td>
+      </tr>
+      <tr>
+        <th scope="row">Accept one record<small>4 bytes</small></th>
+        <td><code data-hex="00 00 00 01"><span class="run"><mark>00</mark> <mark>00</mark> <mark>00</mark> <mark>01</mark></span></code></td>
+        <td><b>Four-byte count</b> With AVL confirmation, the count must match the upload.</td>
+      </tr>
+    </tbody>
+  </table>
+  <figcaption>The 45-byte upload contains a 33-byte data field. The final four bytes hold the CRC-16/IBM value <strong>00 00 F1 94</strong>. The one-record answer occupies four bytes, even though its numeric value is one.</figcaption>
+</figure>
+<div class="copy">
+  <p>To check that upload, skip the four zero preamble bytes and read <code>00 00 00 21</code> as the length. Count from codec ID <code>08</code> through the repeated record count. Each count is <code>01</code>. Between them sits a 30-byte record containing a timestamp, priority, GPS fields and empty input/output groups. We zeroed the GPS fields deliberately. You can check the envelope without claiming a usable position.</p>
+  <p>In this mode, the four-byte answer tells the tracker how many records were received. A different count can prompt a resend. If you see just <code>01</code> in a single read, collect the rest of the response before calling it short. If one byte is the <em>entire</em> reply, the lab rejects it at this stage.</p>
+  <h3>Read the confirmation setting before diagnosing a retry</h3>
+  <p>On the FMC920, the <a href="https://wiki.teltonika-gps.com/view/FMC920_GPRS_settings">ACK Type setting under Records Settings</a> distinguishes TCP/IP confirmation from AVL confirmation. In TCP/IP mode, the device relies on transport confirmation for records. Expecting the four-byte AVL count in that configuration leads to a false diagnosis. Record the selected codec as well. Codec 8 Extended uses <code>8E</code> and different I/O field widths.</p>
+  <p>There is another reason a record might stay queued. In <a href="https://wiki.teltonika-gps.com/view/FMC920_GPRS_settings#Second_Server_Settings">FMC920 Duplicate mode</a>, both servers must confirm receipt before the tracker deletes the record. <strong>Never mirror an operating tracker to a temporary diagnostic port.</strong> Use the offline fixtures or a separately authorized spare isolated from fleet operations.</p>
+</div>
+<section class="copy" id="jt808">
+  <h2>JT808 puts the original serial inside the reply body</h2>
+  <p>Consider a heartbeat on an already authenticated session. This example uses <a href="https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20221220/mdsf/JT-T%20808-2019.pdf">JT/T 808-2019 §§4.4, 5.2, 8.2 and 8.3</a>, with the version flag set, an unencrypted body and no subpackets. The heartbeat message ID is <code>00 02</code> and its body is empty. The platform answers with the general response <code>80 01</code>.</p>
+  <p>The <code>7E</code> bytes mark frame boundaries. Inside them, reverse the escapes first. The pair <code>7D 02</code> means <code>7E</code>, and <code>7D 01</code> means <code>7D</code>. Verify the one-byte XOR checksum over the restored header and body. Only then interpret the fields.</p>
+  <p>Here <code>40 00</code> sets bit 14 and declares zero body bytes. Version <code>01</code> precedes a ten-byte BCD terminal phone field. That field has its own numbering rules. Copying an IMEI into that slot would be an unsupported assumption. A legacy header needs its own layout.</p>
+</section>
+<figure class="wide-block wire heartbeat">
+  <div class="eyebrow">05 &nbsp; / &nbsp; JT/T 808 heartbeat</div>
+  <h3 id="exchange-05">Two serials in one response</h3>
+  <table aria-labelledby="exchange-05">
+    <thead><tr><th scope="col">Message</th><th scope="col">Synthetic bytes in hex</th><th scope="col">Highlighted field</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Terminal heartbeat<small>21 bytes</small></th>
+        <td><code data-hex="7E 00 02 40 00 01 00 00 00 00 00 00 00 00 00 42 00 7D 02 7F 7E"><span>7E</span> <span>00</span> <span>02</span> <span>40</span> <span>00</span> <span>01</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>42</span> <span class="run"><mark>00</mark> <mark>7D</mark> <mark>02</mark></span> <span>7F</span> <span>7E</span></code></td>
+        <td><b>Original serial</b> The escaped value recovers to 00 7E.</td>
+      </tr>
+      <tr>
+        <th scope="row">Platform response<small>26 bytes</small></th>
+        <td><code data-hex="7E 80 01 40 05 01 00 00 00 00 00 00 00 00 00 42 00 09 00 7D 02 00 02 00 F2 7E"><span>7E</span> <span>80</span> <span>01</span> <span>40</span> <span>05</span> <span>01</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>00</span> <span>42</span> <span>00</span> <span>09</span> <span class="run"><mark>00</mark> <mark>7D</mark> <mark>02</mark> <mark>00</mark> <mark>02</mark> <mark>00</mark></span> <span>F2</span> <span>7E</span></code></td>
+        <td><b>Reference and result</b> The body identifies the heartbeat. Serial 00 09 belongs to the response itself.</td>
+      </tr>
+    </tbody>
+  </table>
+  <figcaption>The highlighted fields show transmitted bytes. The escape pair takes two bytes on the wire. After unescaping, the response body has five bytes, as declared by <strong>40 05</strong>.</figcaption>
+</figure>
+<div class="copy">
+  <p>Read the response header’s own serial, <code>00 09</code>. Then read the restored body <code>00 7E 00 02 00</code>. It references the heartbeat serial <code>00 7E</code>, its message ID <code>00 02</code> and result <code>00</code> for success. Comparing the two header serials would reject the right answer.</p>
+  <p>Try the fixture named <code>otherSerial</code>. Its checksum passes, but it refers to <code>00 7D</code>. A valid frame can answer the wrong message.</p>
+</div>
+<section class="wide-block workflow split-demo" id="diagnostic">
+ <div>
+  <div class="eyebrow">06 &nbsp; / &nbsp; Open VTS diagnostic</div>
+  <h2>What if JT808 gets no reply?</h2>
+  <p>The <a href="https://openvts.io/free-tools/gps-device-diagnostic">GPS Device Diagnostic</a> provides a temporary TCP-only listener for 15 minutes from binding. Its automatic replies cover validated GT06 and Teltonika traffic only. It can decode other protocols without replying.</p>
+ </div>
+ <figure>
+   <a href="open-vts-ack.png" target="_blank" rel="noopener"><img loading="lazy" width="856" height="198" src="open-vts-ack.png" alt="The checked Send certified protocol acknowledgements control limits automatic ACKs to validated GT06 and Teltonika packets."></a>
+   <figcaption>Open VTS before a diagnostic session. <a href="open-vts-ack.png" target="_blank" rel="noopener">Full size ↗</a></figcaption>
+ </figure>
+</section>
+<div class="copy">
+ <p>A missing JT808 reply in this tool is expected. It tells you nothing about the behavior of a separate production listener. To assess heartbeat handling, use the offline pair above or an authorized isolated implementation of the selected edition. No live session is required for this article.</p>
+</div>
+<section class="wide-block research kit" id="lab">
+  <h2>Run the comparison offline</h2>
+  <p>Extract the ZIP and open a terminal in that folder. Use Python 3.10 or later. The code reads local synthetic bytes and needs no packages, credentials, ports or network access.</p>
+  <div class="actions"><a class="button" href="protocol-lab.zip" download>Download lab ZIP ↓</a><a href="worksheet.html">Open worksheet</a><a href="worksheet.html" download>Save offline ↓</a></div>
+  <pre><code>python compare.py</code></pre>
+  <p>Expected last line</p>
+  <pre><code>PASS | 3 families, 7 negative controls | offline synthetic examples only</code></pre>
+  <p>The checker tries all 37 possible cuts of the 38-byte stream into two nonempty reads. It also checks single-byte reads and one combined read. Seven deliberate failures print <strong>REJECT</strong>. The run passes only when each fails for the expected reason.</p>
+  <div class="actions"><a href="examples.json">Synthetic frames</a><a href="compare.py" download>Python source ↓</a><a href="expected.txt">Reference output</a></div>
+</section>
+<section class="copy">
+  <h2>Decide what to investigate next</h2>
+  <p>In a disposable copy of <code>examples.json</code>, change the Teltonika <code>count</code> to <code>01</code> and run the script again. The check stops at <code>AVL response count</code>. Restore <code>00 00 00 01</code> and run it once more. This is the one-byte puzzle from the opening.</p>
+  <p>Use a fresh worksheet for each candidate configuration. Record the exact model, firmware, listener build and confirmation mode. Keep the trace private and use aliases. Leave any unobserved step open.</p>
+  <ul>
+   <li><strong>Only a TCP ACK.</strong> Establish whether the selected mode calls for application bytes at that step.</li>
+   <li><strong>Partial or unexpected frame.</strong> Check buffering, length, version and escaping before changing the device profile.</li>
+   <li><strong>Valid reply, repeated upload.</strong> Compare the count or reference with the original request. Check any second server obligation on the actual model.</li>
+   <li><strong>Matching reply, missing vehicle position.</strong> A login or heartbeat can succeed without a location report. Follow a position through decoding and storage in our <a href="../gps-tracking-software-architecture-from-device-packet-to-live-map/">packet-to-map lab</a>.</li>
+  </ul>
+  <p>Close the integration check only when the intended device and firmware produce the expected messages, receive the applicable replies and deliver the records your operations team needs. A directory entry and a successful parse are useful starting points.</p>
+</section>
+<section class="copy sources" id="method">
+  <h2>Method and sources</h2>
+  <p>Open VTS publishes this lab and makes commercially licensed, self-hosted GPS tracking software. We used AI assistance for the draft, code and concept illustration. The two interface details are captures of public Open VTS pages on December 29, 2026. No tracker was connected and no diagnostic session was started.</p>
+  <p>The short login follows Shenzhen Concox, <cite>GPS Tracker Communication Protocol (GT06)</cite>, document file labeled v1.8.1, §§4, 5.1 and Appendix A. The longer login follows the linked simulator revision. The Teltonika example uses the Codec 8 TCP data layout with AVL confirmation. The JT808 example uses the 2019 versioned header and Table 5 for the general reply.</p>
+  <p>These are synthetic test cases for specific message shapes. The tests provide no hardware certification, production measurements or assurance that every model in a family will work.</p>
+</section>
+</article>
+</main>
+<footer class="wrap end">
+  <a class="brand" href="../"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="145" height="52"><span>Technical Labs</span></a>
+  <a href="#top">Back to top ↑</a>
+</footer>
+</body>
+</html>
