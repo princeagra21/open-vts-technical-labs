@@ -66,8 +66,8 @@
 .kit .actions{margin:24px 0;gap:14px 29px}
 .kit pre{margin:14px 0 22px;padding:15px 21px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f5;border-left:3px solid #729d96;color:#1a3331}
 .kit code{font-size:16px}
-.sources{border-top:1px solid var(--rule);padding-top:36px;font-size:17px;color:#454545}
-.sources h2{font-size:31px;color:var(--ink)}
+#method{border-top:1px solid var(--rule);padding-top:36px;font-size:17px;color:#454545}
+#method h2{font-size:31px;color:var(--ink)}
 @media(max-width:860px){
  .screen>a{display:none}
  .directory-detail{display:grid;grid-template-columns:316fr 190fr 150fr;max-width:485px;margin-inline:auto;border:1px solid #d9dadd;border-radius:6px;overflow:hidden}
