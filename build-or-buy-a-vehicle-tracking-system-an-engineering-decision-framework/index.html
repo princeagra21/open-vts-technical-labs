@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build or Buy a Vehicle Tracking System? An Engineering Decision Framework</title>
+  <meta name="description" content="Compare three paths for vehicle tracking software development. Test one overnight report, then change the evidence and estimates in a downloadable decision matrix.">
+  <meta name="author" content="Prince Rajput (Open VTS)">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/">
+  <link rel="icon" href="../feature/openvts-icon-black.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Open VTS Technical Labs">
+  <meta property="og:title" content="Build or Buy a Vehicle Tracking System? An Engineering Decision Framework">
+  <meta property="og:description" content="Compare three paths for vehicle tracking software development. Test one overnight report, then change the evidence and estimates in a downloadable decision matrix.">
+  <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/">
+  <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/screens/decision-matrix.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open VTS Technical Labs. A night shift includes 22:00 and excludes 06:00. Build or buy?">
+  <meta property="article:published_time" content="2026-12-31">
+  <meta property="article:modified_time" content="2026-12-31">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Build or Buy a Vehicle Tracking System? An Engineering Decision Framework">
+  <meta name="twitter:description" content="Compare three paths for vehicle tracking software development. Test one overnight report, then change the evidence and estimates in a downloadable decision matrix.">
+  <meta name="twitter:image" content="https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/screens/decision-matrix.jpg">
+  <meta name="twitter:image:alt" content="Open VTS Technical Labs. A night shift includes 22:00 and excludes 06:00. Build or buy?">
+  <link rel="preload" href="../feature/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&amp;display=swap" media="screen">
+  <link rel="stylesheet" href="../feature/architecture.css">
+  <link rel="stylesheet" href="decision-matrix.css">
+  <script defer src="decision-matrix.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Build or Buy a Vehicle Tracking System? An Engineering Decision Framework",
+  "url": "https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/",
+  "mainEntityOfPage": "https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/",
+  "description": "Compare three paths for vehicle tracking software development. Test one overnight report, then change the evidence and estimates in a downloadable decision matrix.",
+  "datePublished": "2026-12-31",
+  "dateModified": "2026-12-31",
+  "inLanguage": "en",
+  "articleSection": "Engineering decisions",
+  "author": {
+    "@type": "Person",
+    "name": "Prince Rajput",
+    "affiliation": {
+      "@type": "Organization",
+      "name": "Open VTS"
+    }
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Open VTS",
+    "url": "https://openvts.io/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://princeagra21.github.io/open-vts-technical-labs/feature/openvts-logo-primary-black.svg"
+    }
+  },
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/build-or-buy-a-vehicle-tracking-system-an-engineering-decision-framework/screens/decision-matrix.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "name": "Open VTS Technical Labs",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/"
+  }
+}
+  </script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="brand" href="../" aria-label="Open VTS Technical Labs home"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="158" height="57"><span>Technical Labs</span></a>
+  <nav aria-label="Primary"><a href="../" class="home-link">All studies</a><a href="#screen-reports" class="screens-link">Product screens</a><a href="#worksheet">Matrix <span aria-hidden="true">↓</span></a></nav>
+</header>
+<main id="main">
+<article>
+<header class="wrap opening">
+  <div class="eyebrow">Study A02 <span class="slash">/</span> Engineering decisions</div>
+  <h1>Build or Buy a Vehicle Tracking System? An Engineering Decision Framework</h1>
+  <p class="standfirst">A depot needs the distance each van covered on the night shift. Three teams can show a distance report. Which one counts a record stamped exactly 06:00?</p>
+  <div class="byline"><span>By <strong>Prince Rajput</strong> &nbsp;·&nbsp; Open VTS</span><time datetime="2026-12-31">December 31, 2026</time><a href="#method">Sources and disclosure</a></div>
+</header>
+<figure id="screen-reports" class="wrap opener capture reports" data-screen="Reports library">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Reports library</span></span><small>Demo &nbsp; 01 / 02</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/reports.webp" data-inspect aria-label="Enlarge Open VTS Reports library"><img fetchpriority="high" src="screens/reports.webp" width="1919" height="943" alt="Open VTS Reports with Distance marked Date only and Driven marked Date and time."></a>
+    <div class="reading">
+      <strong>Which report takes a time?</strong>
+      <div class="detail"><span>Distance</span><div class="lens" aria-hidden="true" style="aspect-ratio:318/186"><img src="screens/reports.webp" alt="" width="1919" height="943" style="width:603.45912%;left:-104.40252%;top:-108.06452%"></div></div>
+      <div class="detail"><span>Driven</span><div class="lens" aria-hidden="true" style="aspect-ratio:318/186"><img src="screens/reports.webp" alt="" width="1919" height="943" style="width:603.45912%;left:-202.51572%;top:-108.06452%"></div></div>
+      <a class="enlarge" href="screens/reports.webp" data-inspect>Enlarge screen <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo.</strong> Compare the small labels beneath Distance and Driven. They give you a reason to ask for the exact form and version used in a trial. Neither label settles how a night shift ends.</figcaption>
+</figure>
+<nav class="jump" aria-label="In this article"><div class="wrap">
+  <a href="#rule">Shift rule</a><a href="#replay">Replay</a><a href="#paths">Options</a><a href="#effort">Effort</a><a href="#worksheet">Matrix</a><a href="#method">Sources</a>
+</div></nav>
+<div class="copy first">
+  <p>Buy the parts that can demonstrate your rule. Build the smallest piece that still needs a decision from your team.</p>
+  <p>For this depot, that piece might be a saved report, a small program that reads an export, or a calculation inside the tracking system. Each choice leaves somebody responsible when a software update changes a field.</p>
+  <p>A useful first step in <strong>vehicle tracking software development</strong> is to write down one result that two plausible implementations would get differently. Give every candidate the same inputs. Compare engineering effort only after you can explain the output.</p>
+</div>
+<section class="copy" id="rule">
+  <h2>Write the shift rule before the specification</h2>
+  <p>Suppose dispatch assigns each completed movement to the shift in which it ends. At 06:00 the morning team takes over. If both teams include 06:00 in their totals, one movement appears twice.</p>
+  <p>The depot wants one summary row per van per shift, with a way to inspect the underlying records. For this exercise, use vehicle <strong>V-07</strong> from January 10 at 22:00 UTC up to, but excluding, January 11 at 06:00 UTC. Sum the supplied metres once per movement. Keep the IDs so a supervisor can challenge any line.</p>
+  <p>This rule assumes a system upstream has already measured each movement. If a van travels across the boundary, the entire movement goes to the shift containing its end timestamp. A depot that pays for distance actually travelled inside each shift needs a different rule and finer data.</p>
+</section>
+<figure id="screen-period" class="wrap proof capture period" data-screen="Distance filters">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Distance filters</span></span><small>Demo &nbsp; 02 / 02</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/period.webp" data-inspect aria-label="Enlarge Open VTS Distance filters"><img loading="lazy" src="screens/period.webp" width="1284" height="305" alt="Detail of the Distance report. All vehicles is selected and the range shows September 3, 2026 at both ends."></a>
+    <div class="reading">
+      <strong>Where does the shift end?</strong>
+      <div class="detail"><span>Vehicle scope</span><div class="lens" aria-hidden="true" style="aspect-ratio:301/100"><img loading="lazy" src="screens/period.webp" alt="" width="1284" height="305" style="width:426.57807%;left:-7.97342%;top:-129.00000%"></div></div>
+      <div class="detail"><span>Date range</span><div class="lens" aria-hidden="true" style="aspect-ratio:279/100"><img loading="lazy" src="screens/period.webp" alt="" width="1284" height="305" style="width:460.21505%;left:-230.10753%;top:-129.00000%"></div></div>
+      <a class="enlarge" href="screens/period.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo detail.</strong> This detail of the demo shows all ten vehicles and one calendar date. Record the vehicle selection, time zone and effective endpoints on your own build before comparing totals. The shift below is a separate synthetic example.</figcaption>
+</figure>
+<div class="copy">
+  <p>Start with what the installed version can do. The September demo shows a date selector. The December 30 <a href="https://openvts.io/resources/documentation/user-guide/reports">Open VTS reporting guide</a> describes explicit start and end times on supported forms, a daily window and the displayed time zone. Check the form you intend to use. Applying one overnight interval and repeating a daily time window are different requests.</p>
+  <p>Keep a copy of the report settings and a redacted output row. If your input consists only of totals for each calendar day, two vans could have the same daily distance while one travelled entirely before 22:00. No rearrangement of those totals can tell you which one worked the night shift.</p>
+</div>
+<section id="replay" class="copy">
+  <h2>Replay seven movements</h2>
+  <p>Download the <a download href="movements.csv">synthetic movement file</a>. It contains one record per movement, two vehicles and UTC timestamps ending in Z. Read the metres as increments. Adding consecutive odometer readings would count earlier distance again.</p>
+</section>
+<figure class="wide-block exhibit trial" id="experiment">
+  <div class="eyebrow">01 &nbsp; / &nbsp; Synthetic shift · V-07 · UTC</div>
+  <h3>Who gets the last 600 metres?</h3>
+  <div class="sequence">
+    <div><small>10 Jan · include</small><b>22:00</b><span>E2 opens the shift</span></div>
+    <div><small>11 Jan · continue</small><b>00:00</b><span>The date changes</span></div>
+    <div><small id="end-rule">11 Jan · exclude</small><b>06:00</b><span id="boundary">E7 goes to mornings</span></div>
+  </div>
+  <div class="choices" hidden role="group" aria-label="Select an end rule">
+    <button type="button" aria-pressed="true">Before 06:00</button>
+    <button type="button" aria-pressed="false">Through 06:00</button>
+    <button type="button" aria-pressed="false">Both full days</button>
+  </div>
+  <div class="readout" role="status" aria-atomic="true"><strong>4,000 m</strong><span>E2 + E3 + E4 + E6</span></div>
+  <figcaption>All three rules use the same seven records. Counting the end adds E7 for 4,600 m. Taking both full dates also adds E1 for 5,000 m. E5 belongs to another van throughout.</figcaption>
+</figure>
+<div class="wide-block data events"><table role="table">
+<caption>Movement ledger · January 2026</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Record</th><th scope="col" role="columnheader">Van</th><th scope="col" role="columnheader">End time · UTC</th><th scope="col" role="columnheader">Metres</th><th scope="col" role="columnheader">Night shift</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">E1</th><td role="cell"><span aria-hidden="true">Van</span>V-07</td><td role="cell"><span aria-hidden="true">End time · UTC</span>10 Jan · 21:59</td><td role="cell"><span aria-hidden="true">Metres</span>400</td><td role="cell"><span aria-hidden="true">Night shift</span>Early</td></tr>
+<tr role="row"><th scope="row" role="rowheader">E2</th><td role="cell"><span aria-hidden="true">Van</span>V-07</td><td role="cell"><span aria-hidden="true">End time · UTC</span>10 Jan · 22:00</td><td role="cell"><span aria-hidden="true">Metres</span>200</td><td role="cell"><span aria-hidden="true">Night shift</span>Include</td></tr>
+<tr role="row"><th scope="row" role="rowheader">E3</th><td role="cell"><span aria-hidden="true">Van</span>V-07</td><td role="cell"><span aria-hidden="true">End time · UTC</span>10 Jan · 23:50</td><td role="cell"><span aria-hidden="true">Metres</span>1,800</td><td role="cell"><span aria-hidden="true">Night shift</span>Include</td></tr>
+<tr role="row"><th scope="row" role="rowheader">E4</th><td role="cell"><span aria-hidden="true">Van</span>V-07</td><td role="cell"><span aria-hidden="true">End time · UTC</span>11 Jan · 00:10</td><td role="cell"><span aria-hidden="true">Metres</span>1,200</td><td role="cell"><span aria-hidden="true">Night shift</span>Include</td></tr>
+<tr role="row"><th scope="row" role="rowheader">E5</th><td role="cell"><span aria-hidden="true">Van</span>V-08</td><td role="cell"><span aria-hidden="true">End time · UTC</span>11 Jan · 01:00</td><td role="cell"><span aria-hidden="true">Metres</span>500</td><td role="cell"><span aria-hidden="true">Night shift</span>Other van</td></tr>
+<tr role="row"><th scope="row" role="rowheader">E6</th><td role="cell"><span aria-hidden="true">Van</span>V-07</td><td role="cell"><span aria-hidden="true">End time · UTC</span>11 Jan · 05:59</td><td role="cell"><span aria-hidden="true">Metres</span>800</td><td role="cell"><span aria-hidden="true">Night shift</span>Include</td></tr>
+<tr role="row"><th scope="row" role="rowheader">E7</th><td role="cell"><span aria-hidden="true">Van</span>V-07</td><td role="cell"><span aria-hidden="true">End time · UTC</span>11 Jan · 06:00</td><td role="cell"><span aria-hidden="true">Metres</span>600</td><td role="cell"><span aria-hidden="true">Night shift</span>Next shift</td></tr>
+</tbody></table></div>
+<div class="copy">
+  <p>Filter by vehicle first. Then keep records with an end time at or after 22:00 and strictly before 06:00 the next day. The four selected increments give <strong>200 + 1,800 + 1,200 + 800 = 4,000 m</strong>. The next shift starts with E7. Check the IDs even when the sum agrees.</p>
+  <p>Try the reverse test. Run the calculation without the vehicle filter. The result rises to 4,500 m. If another van appears, inspect the selection and the grouping separately. A filter in this file tests arithmetic. Permissions need their own test under an authorized role.</p>
+  <p>Use the same fixture in a local calculation or an isolated prototype that accepts these fields. If a product accepts only tracker packets, ask for an equivalent controlled demonstration with independently known movement records. Leave the requirement open until you can compare like units and timestamps. The CSV has no GPS coordinates and cannot test how a device measures distance.</p>
+</div>
+<section class="copy" id="paths">
+  <h2>Where should the calculation live?</h2>
+  <p>Sketch the path from a device message to stored history using the <a href="https://openvts.io/resources/guides-and-e-books/architecture-of-modern-gps-tracking">GPS tracking architecture guide</a>. Mark the first place you can obtain a stable vehicle key, movement ID, end time and distance in known units. An engineer who already has those fields can begin at the report layer. Our <a href="../gps-tracking-software-architecture-from-device-packet-to-live-map/">packet-to-map lab</a> goes further upstream if you also need to own ingestion.</p>
+  <h3>Build a custom service</h3>
+  <p>Keep the shift rule in a service your team can change and test. Start with the seven rows. Add a test for a corrected end time that moves E7 into the previous shift. Decide who reopens the old report and which revision dispatch sees. If you also take over device ingestion, include decoding, historical storage and on-call support in the estimate.</p>
+  <h3>Assemble open-source components</h3>
+  <p>Try a specific release of the tracking components with your reporting code. Write down which component creates a movement and which one converts units. Check the actual license for every dependency. The <a href="https://opensource.org/osd">Open Source Definition</a> explains source and modification rights. Your team still needs to assign an engineer to reconcile changes between versions.</p>
+  <h3>License a self-hosted platform</h3>
+  <p>First run the report as supplied. If it satisfies the requirement, save the settings and an acceptance file. Otherwise test a small adapter against an approved export or documented interface. Verify the field meanings, supported use and role scope with the supplier. A sample PDF showing two daily totals would leave the overnight rule unresolved.</p>
+  <p>For example, <a href="https://openvts.io/terms-of-use">Open VTS terms, sections 3, 4 and 6</a>, distinguish operation of the deployment from rights in the main software. Estimate the adapter work using a supported interface. Ask for a written commitment before assuming that your team can edit the underlying application.</p>
+</section>
+<section class="copy" id="effort">
+  <h2>Compare the work that comes back</h2>
+  <p>Give each option three requirements. Demand the four expected IDs and total, a separate check of vehicle scope, and a named maintainer who can repeat the test after a change. Attach a reference to the evidence for each pass. A failed row rules that design out for now. A missing result goes back to its owner for a test.</p>
+  <p>For the remaining options, estimate the initial work and the work to repeat during each review cycle. Count the same activities for every option, including setup, integration, verification and support. Multiply the repeat effort by the number of cycles and add it to the initial effort.</p>
+</section>
+<div class="wide-block data "><table role="table">
+<caption>Illustrative engineering effort · four review cycles</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Path</th><th scope="col" role="columnheader">Initial days</th><th scope="col" role="columnheader">Days per cycle</th><th scope="col" role="columnheader">Total days</th><th scope="col" role="columnheader">Evidence</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Custom</th><td role="cell"><span aria-hidden="true">Initial days</span>18</td><td role="cell"><span aria-hidden="true">Days per cycle</span>1</td><td role="cell"><span aria-hidden="true">Total days</span>22</td><td role="cell"><span aria-hidden="true">Evidence</span>All three pass</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Components</th><td role="cell"><span aria-hidden="true">Initial days</span>10</td><td role="cell"><span aria-hidden="true">Days per cycle</span>2</td><td role="cell"><span aria-hidden="true">Total days</span>18</td><td role="cell"><span aria-hidden="true">Evidence</span>All three pass</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Licensed + adapter</th><td role="cell"><span aria-hidden="true">Initial days</span>6</td><td role="cell"><span aria-hidden="true">Days per cycle</span>1</td><td role="cell"><span aria-hidden="true">Total days</span>10</td><td role="cell"><span aria-hidden="true">Evidence</span>Shift unverified</td></tr>
+</tbody></table></div>
+<div class="copy">
+  <p>In this invented example, the components option takes the fewest engineer-days among the eligible designs. The ten-day estimate is worth investigating first. Ask for a reproducible shift result before committing to it.</p>
+  <p>Change one assumption. If the adapter demonstrates the shift rule and you add its evidence reference, all three qualify. At four cycles, the adapter now leads on effort. Keep the original unknown result instead and extend the horizon to eight cycles. Custom and components tie at 26 days. At nine cycles, the custom path takes 27 days and components take 28.</p>
+  <p>These are planning inputs. The calculation omits license fees, infrastructure bills, calendar delays and the cost of an outage. Take the surviving choices through a separate budget review using local quotes and actual team capacity.</p>
+</div>
+<section class="copy" id="worksheet">
+  <h2>Make a decision your team can revisit</h2>
+  <p>Save the matrix and open it in a browser with JavaScript enabled. The file works offline. Try this check before entering project data.</p>
+  <ol>
+    <li>Choose <strong>Load example</strong>. With four review cycles, Components should lead at 18 engineer-days.</li>
+    <li>For the licensed path, switch the first result to Pass. Leave the reference empty. The design stays open because its evidence is missing.</li>
+    <li>Add the fictional reference <strong>Demo-S3</strong>. The licensed path qualifies at 10 days. Change the result to Fail and confirm that the path drops out again.</li>
+  </ol>
+  <div class="actions"><a class="button" download href="decision-matrix.html">Download matrix <span aria-hidden="true">↓</span></a><a href="decision-matrix.html">Open in browser</a><a href="movements.csv" download>Movement CSV</a></div>
+  <p>Start blank for a real project. Replace the three requirements with your most consequential tests, note the build and maintainer, and export a snapshot before closing the file. Keep supporting evidence privately. A reference confirms that a field is filled. Your reviewer must open the record and check it.</p>
+  <p>Finish with one sentence that names the design, the behavior you need to own and the next condition that could change the decision. For this depot, the next step is to ask for four movement IDs from the adapter before funding a new reporting service.</p>
+</section>
+<section class="copy notes" id="method">
+  <h2>Method and sources</h2>
+  <p>Prince Rajput writes for Open VTS, which sells commercially licensed, self-hosted tracking software. We used AI assistance for drafting, code and layout. The movement file, estimates and example decisions are synthetic. We tested the calculations locally. We did not run these records through a tracker or compare installed products.</p>
+  <p>Images courtesy of Open VTS. The <a href="https://openvts.io/resources/content-library/product-screenshots">September 3, 2026 screenshot pack</a> shows the Reports library and Distance result. We show the filters from the latter, omitting vehicle details. The demo build and account permissions are unspecified. For current behavior, consult the reporting guide above, especially steps 3, 6 and 7, and check your installed version.</p>
+  <p>We reviewed the linked documentation on December 31, 2026. The time boundary is a rule chosen for this exercise. Before a field trial, agree on the depot time zone, boundary policy, rounding, incomplete data and when a corrected shift may be closed again.</p>
+</section>
+</article>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head"><strong id="viewer-title">Open VTS</strong>
+    <div><button type="button" id="scale" aria-pressed="false">Actual size</button>
+    <a id="original" href="screens/reports.webp" target="_blank" rel="noopener">Open image ↗</a>
+    <button type="button" id="dismiss" autofocus>Close <span aria-hidden="true">×</span></button></div>
+  </div>
+  <div id="viewport" tabindex="0" role="region" aria-label="Screenshot. Scroll to pan when zoomed."></div>
+</dialog>
+<footer class="wrap end">
+  <a class="brand" href="../"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="145" height="52"><span>Technical Labs</span></a>
+  <a href="#top">Back to top ↑</a>
+</footer>
+</body>
+</html>
