@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPS Device Not Connecting? An APN, IP, Port and SIM Troubleshooting Lab</title>
+  <meta name="description" content="Trace an offline GPS tracker from SIM and APN to the server, vehicle assignment and last fix. Practise with eight synthetic cases and a downloadable answer key.">
+  <meta name="author" content="Prince Rajput (Open VTS)">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/">
+  <link rel="icon" href="../feature/openvts-icon-black.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Open VTS Technical Labs">
+  <meta property="og:title" content="GPS Device Not Connecting? An APN, IP, Port and SIM Troubleshooting Lab">
+  <meta property="og:description" content="Trace an offline GPS tracker from SIM and APN to the server, vehicle assignment and last fix. Practise with eight synthetic cases and a downloadable answer key.">
+  <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/">
+  <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/screens/fault-lab.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open VTS Technical Labs. A tracker replies by SMS. Is a data session active? A five-minute troubleshooting exercise.">
+  <meta property="article:published_time" content="2027-01-01">
+  <meta property="article:modified_time" content="2027-01-01">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GPS Device Not Connecting? An APN, IP, Port and SIM Troubleshooting Lab">
+  <meta name="twitter:description" content="Trace an offline GPS tracker from SIM and APN to the server, vehicle assignment and last fix. Practise with eight synthetic cases and a downloadable answer key.">
+  <meta name="twitter:image" content="https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/screens/fault-lab.jpg">
+  <meta name="twitter:image:alt" content="Open VTS Technical Labs. A tracker replies by SMS. Is a data session active? A five-minute troubleshooting exercise.">
+  <link rel="preload" href="../feature/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&amp;display=swap" media="screen">
+  <link rel="stylesheet" href="../feature/architecture.css">
+  <link rel="stylesheet" href="fault-lab.css">
+  <script defer src="fault-lab.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "GPS Device Not Connecting? An APN, IP, Port and SIM Troubleshooting Lab",
+  "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/",
+  "mainEntityOfPage": "https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/",
+  "description": "Trace an offline GPS tracker from SIM and APN to the server, vehicle assignment and last fix. Practise with eight synthetic cases and a downloadable answer key.",
+  "datePublished": "2027-01-01",
+  "dateModified": "2027-01-01",
+  "inLanguage": "en",
+  "articleSection": "Device troubleshooting",
+  "author": {
+    "@type": "Person",
+    "name": "Prince Rajput",
+    "affiliation": {
+      "@type": "Organization",
+      "name": "Open VTS"
+    }
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Open VTS",
+    "url": "https://openvts.io/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://princeagra21.github.io/open-vts-technical-labs/feature/openvts-logo-primary-black.svg"
+    }
+  },
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-device-not-connecting-an-apn-ip-port-and-sim-troubleshooting-lab/screens/fault-lab.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "name": "Open VTS Technical Labs",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/"
+  }
+}
+  </script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="brand" href="../" aria-label="Open VTS Technical Labs home"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="158" height="57"><span>Technical Labs</span></a>
+  <nav aria-label="Primary"><a href="../" class="home-link">All studies</a><a href="#screen-fleet" class="screens-link">Product screens</a><a href="#worksheet">Offline lab <span aria-hidden="true">↓</span></a></nav>
+</header>
+<main id="main">
+<article>
+<header class="wrap opening">
+  <div class="eyebrow">Study B02 <span class="slash">/</span> Device troubleshooting</div>
+  <h1>GPS Device Not Connecting? An APN, IP, Port and SIM Troubleshooting Lab</h1>
+  <p class="standfirst">The installer has an SMS reply. Dispatch still sees yesterday’s position. What would tell you whether a report ever reached the GPS tracker server?</p>
+  <div class="byline"><span>By <strong>Prince Rajput</strong> &nbsp;·&nbsp; Open VTS</span><time datetime="2027-01-01">January 1, 2027</time><a href="#method">Sources and disclosure</a></div>
+</header>
+<figure id="screen-fleet" class="wrap opener capture fleet" data-screen="Fleet status">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Fleet status</span></span><small>Demo &nbsp; 01 / 03</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/fleet.webp" data-inspect aria-label="Enlarge Open VTS Fleet status"><img fetchpriority="high" src="screens/fleet.webp" width="850" height="395" alt="Open VTS Custom Dashboard with ten vehicles, seven idle, zero in No Data and no recent alerts."></a>
+    <div class="reading"><strong>When did one tracker last report?</strong>
+      <div class="detail"><span>Assigned devices</span><div class="lens" aria-hidden="true" style="aspect-ratio:222/46"><img src="screens/fleet.webp" alt="" width="850" height="395" style="width:382.88288%;left:-7.20721%;top:-723.91304%"></div></div>
+      <div class="detail"><span>Recent alerts</span><div class="lens" aria-hidden="true" style="aspect-ratio:200/99"><img src="screens/fleet.webp" alt="" width="850" height="395" style="width:425.00000%;left:-271.00000%;top:-205.05051%"></div></div>
+      <a class="enlarge" href="screens/fleet.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo.</strong> The dashboard shows ten vehicles with devices and no recent alerts. To check one van, ask for its last report time and the interval the dispatcher is looking at.</figcaption>
+</figure>
+<nav class="jump" aria-label="In this article"><div class="wrap">
+  <a href="#cases">Tickets</a><a href="#sim">SIM &amp; APN</a><a href="#server">IP &amp; port</a><a href="#identity">Identity</a><a href="#fix">Fix time</a><a href="#worksheet">Offline lab</a>
+</div></nav>
+<div class="copy first">
+  <p>Find the last thing you can prove about this tracker. Ask for the next record that would change your diagnosis.</p>
+  <p>If a tracker replies by SMS, check whether its SIM established a mobile data session. If your GPS tracker server has already decoded its message, check the vehicle assignment. Once the vehicle matches, look at the time and validity of the position itself.</p>
+  <p>All three support calls might begin with “the van is offline.” For each one, a different person holds the most useful evidence.</p>
+</div>
+<section id="cases" class="copy">
+  <h2>Try the same ticket eight ways</h2>
+  <p>You have five minutes of records for Unit K, the tracker expected on Van R. Dispatch sees no recent location. The installer says the setup looks right. What would you ask for before anyone changes a setting?</p>
+  <p>Start with the <a href="fault-lab.html">offline exercise</a> if you want to work without the answers. Everything in the exercise is fictional. You only need a browser. There is no device connection, account or live test.</p>
+  <ol>
+    <li><strong>Fix the scope.</strong> Treat each letter as a separate incident. Use December 18, 2026, from 09:00:00 up to, but excluding, 09:05:00 UTC. The clocks agree for this exercise. An older observation is background. The review at 09:05 describes the preceding interval.</li>
+    <li><strong>Find the last confirmed checkpoint.</strong> Read the source as well as the time. A saved setting describes intent. A sender record describes an attempt. A listener entry establishes what reached the receiving application.</li>
+    <li><strong>Choose one next check.</strong> Write down what is missing, what conflicts and what you still cannot conclude. An explicit negative and a missing record call for different follow-up.</li>
+  </ol>
+</section>
+<figure class="wide-block exhibit evidence-line">
+  <div class="eyebrow">01 &nbsp; / &nbsp; Evidence for one report</div>
+  <h3>How far can you follow it?</h3>
+  <ol class="stops">
+    <li><b>Power</b><span>Unit running</span></li>
+    <li><b>SIM</b><span>Card ready</span></li>
+    <li><b>Data</b><span>Session active</span></li>
+    <li><b>Target</b><span>Send attempt</span></li>
+    <li><b>Listener</b><span>Message seen</span></li>
+    <li><b>Identity</b><span>Vehicle linked</span></li>
+    <li><b>Fix</b><span>Valid and new</span></li>
+  </ol>
+  <figcaption>Read from the strongest evidence you have for this unit and interval. A message at the listener is useful even if the installer has no modem log. A tracker can also store a fix before sending it. The numbers show the checks in this exercise.</figcaption>
+</figure>
+<section class="copy" id="sim">
+  <h2>The tracker replied. Did it get online?</h2>
+  <p>In case A, the only boot record is at 08:54:10. At 09:02 the dispatcher reports a stale map. Ask for a power or boot observation during the five minutes under review. An earlier boot cannot tell you whether the unit stayed powered.</p>
+  <p>In B, the bench confirms power at 09:00:03. Six seconds later the modem reports that the SIM is not ready. Ask for the modem’s next SIM state and reason. The observation belongs to one moment. It gives you no basis to declare the plan expired.</p>
+  <h3>Read the reply in case C</h3>
+  <p>At 09:00:09 the SIM is ready. The installer receives an SMS reply at 09:00:46. Four seconds later the saved access point name (APN) matches the order. Where is the evidence that the SIM established a data session?</p>
+</section>
+<figure id="screen-apn" class="wrap proof capture apn" data-screen="APN finder">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">APN finder</span></span><small>Public &nbsp; 02 / 03</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/apn.webp" data-inspect aria-label="Enlarge Open VTS APN finder"><img loading="lazy" src="screens/apn.webp" width="1256" height="509" alt="The Open VTS APN finder displays India as the country, an empty Provider or APN search field and a reminder that profiles depend on the SIM plan."></a>
+    <div class="reading"><strong>Which SIM plan is this?</strong>
+      <div class="detail"><span>Provider search</span><div class="lens" aria-hidden="true" style="aspect-ratio:449/89"><img loading="lazy" src="screens/apn.webp" alt="" width="1256" height="509" style="width:279.73274%;left:-99.55457%;top:-273.03371%"></div></div>
+      <div class="detail"><span>SIM plan</span><div class="lens" aria-hidden="true" style="aspect-ratio:201/38"><img loading="lazy" src="screens/apn.webp" alt="" width="1256" height="509" style="width:624.87562%;left:-0.49751%;top:-1223.68421%"></div></div>
+      <a class="enlarge" href="screens/apn.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS public tool.</strong> The directory can narrow a search. Confirm the actual plan with the SIM provider. A matching name on a public list cannot tell you whether this SIM established a data session.</figcaption>
+</figure>
+<div class="copy">
+  <p>The <a href="https://openvts.io/free-tools/find-iot-sim-and-apn-provider">Open VTS APN finder</a> distinguishes public profiles from settings supplied for a particular SIM plan. Ask the provider to confirm the assigned profile privately if there is a discrepancy. In C, the saved name already matches. Ask the installer or provider for the <strong>activation state of that SIM’s data session during the interval</strong>.</p>
+  <p>A record of activation moves the investigation to the attempted destination. A rejection with a reason gives the provider something specific to investigate. With neither, mark the session unknown. Repeating the SMS exchange would leave the same question open.</p>
+  <p>The distinction also appears in <a href="https://www.etsi.org/deliver/etsi_ts/127000_127099/127007/18.06.00_60/ts_127007v180600p.pdf#page=251">ETSI TS 127 007 V18.6.0</a>. Section 10.1.1 describes how a packet data profile includes the APN. Sections 10.1.9 and 10.1.10 cover attachment and context activation separately. The exact status labels depend on the modem and network.</p>
+</div>
+<section class="copy" id="server">
+  <h2>Check the destination from both sides</h2>
+  <p>The APN selects a mobile data profile. The server IP address or hostname identifies the destination. The port and transport tell the receiver which service to expect. For these cases the authorized target is <strong>North / Blue / TCP</strong>. North stands for a host and Blue for a port. Gold is a different port. These are aliases with no usable network settings.</p>
+  <p>Use the <a href="https://openvts.io/resources/documentation/devices-protocols/supported-devices-protocols-ports">model, protocol and port guide</a> to compare the exact model, firmware, transport and port with the deployed listener. A listener is the service that receives device messages. Being able to open a dashboard establishes very little about that service.</p>
+  <p>Now compare D and E. Each has an active session at 09:01. The supplied listener records contain no matching entry for either case.</p>
+</section>
+<figure class="wide-block ticket-pair">
+  <div class="eyebrow">02 &nbsp; / &nbsp; Same symptom · different evidence</div>
+  <div class="tickets">
+    <section><h3>D · Saved destination</h3>
+      <dl><dt>09:01:04 · Settings</dt><dd>North / <strong>Gold</strong> / TCP</dd><dt>09:05:00 · Log review</dt><dd>No matching Blue entry</dd></dl>
+      <p><strong>Ask the installer</strong> which destination the unit actually used for the next recorded send.</p>
+    </section>
+    <section><h3>E · Recorded attempt</h3>
+      <dl><dt>09:01:08 · Sender</dt><dd>North / <strong>Blue</strong> / TCP</dd><dt>09:05:00 · Log review</dt><dd>No matching Blue entry</dd></dl>
+      <p><strong>Ask the receiving operator</strong> for a matching inbound event and the coverage of that log.</p>
+    </section>
+  </div>
+  <figcaption>Synthetic evidence, UTC. D contains a configuration conflict. E contains a send attempt. Neither extract locates a network failure.</figcaption>
+</figure>
+<div class="copy">
+  <p>In D, compare the attempted host, port and transport with the approved destination. If the send record says Blue, the saved screenshot may describe another profile or an older state. If it says Gold, the installer has confirmed a mismatch to resolve through the normal change process.</p>
+  <p>In E, look for the same attempt in existing records at the receiving network boundary. If the operator can match it there, check the handoff to the listener. If the log covered a different address, transport or time zone, correct the comparison first. Even a complete extract from one point cannot tell you exactly where a missing report stopped.</p>
+  <p>Keep the operating tracker on its approved destination. The <a href="https://openvts.io/free-tools/gps-device-diagnostic">Open VTS device diagnostic</a> uses a separate temporary TCP port for 15 minutes and keeps its records outside the tracking database. It cannot answer whether an earlier report reached your own listener. This lab uses no diagnostic session.</p>
+</div>
+<section class="copy" id="identity">
+  <h2>The server decoded K. Where is Van R?</h2>
+  <p>Case F contains stronger evidence. At 09:01:10 the listener decoded a message for Unit K. At 09:01:11 the registry found no authorized link to a vehicle in the selected account. The report reached the application. Changing the APN would do nothing to explain the missing link in that account.</p>
+</section>
+<figure id="screen-inventory" class="wrap proof capture inventory" data-screen="Inventory">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Inventory</span></span><small>Demo &nbsp; 03 / 03</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/inventory.webp" data-inspect aria-label="Enlarge Open VTS Inventory"><img loading="lazy" src="screens/inventory.webp" width="1280" height="342" alt="Open VTS Inventory shows Devices and Simcards as separate tabs. The table has distinct Device and SIM Card column headings."></a>
+    <div class="reading"><strong>Which identifier was decoded?</strong>
+      <div class="detail"><span>Inventory tabs</span><div class="lens" aria-hidden="true" style="aspect-ratio:276/142"><img loading="lazy" src="screens/inventory.webp" alt="" width="1280" height="342" style="width:463.76812%;left:-6.88406%;top:-12.67606%"></div></div>
+      <div class="detail"><span>Tracker field</span><div class="lens" aria-hidden="true" style="aspect-ratio:139/56"><img loading="lazy" src="screens/inventory.webp" alt="" width="1280" height="342" style="width:920.86331%;left:-168.34532%;top:-494.64286%"></div></div>
+      <div class="detail"><span>SIM field</span><div class="lens" aria-hidden="true" style="aspect-ratio:141/56"><img loading="lazy" src="screens/inventory.webp" alt="" width="1280" height="342" style="width:907.80142%;left:-490.07092%;top:-494.64286%"></div></div>
+      <a class="enlarge" href="screens/inventory.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo.</strong> Keep the device key and SIM reference separate when checking an assignment. Compare the identifier from the message to the authorized vehicle record. The rows are omitted to keep identifiers out of this example.</figcaption>
+</figure>
+<div class="copy">
+  <p>Ask the account administrator to compare the decoded identifier with the approved device record and its vehicle assignment. For an IMEI-based device, use the identifier sent by the tracker. A SIM number answers a different question. Keep the actual values in the authorized system and use consistent aliases in the ticket.</p>
+  <p>If the identifier matches but the vehicle belongs to a different account, pause and ask the responsible administrator to review the assignment. Never create a second record just to make a packet appear. If all you have is a connection with no decoded identifier, return to the <a href="../gps-tracker-protocols-explained-gt06-teltonika-and-jt808/">protocol lab</a> before drawing conclusions about the account.</p>
+</div>
+<section class="copy" id="fix">
+  <h2>Two recent arrivals, no new position</h2>
+  <p>In G the registry matches Unit K to Van R. Look at the position time beside the time the server received the record. P1 arrived at 09:01:14, but its fix is from 08:54:00. That is a gap of 7 minutes and 14 seconds. P2 carries a recent time and explicitly marks the position invalid.</p>
+  <p>For this exercise, count a position only if it belongs to Van R, is marked valid, falls inside the five-minute window and was received in that window at or after its fix time. Try changing just the receipt time. Then add the one record that separates H from G.</p>
+</section>
+<figure class="wide-block exhibit position-check" id="experiment">
+  <div class="eyebrow">03 &nbsp; / &nbsp; Synthetic reports · Van R · UTC</div>
+  <h3>Which record can update the position?</h3>
+  <div class="choices" role="group" aria-label="Select a position example" hidden>
+    <button type="button" aria-pressed="true">G · Original pair</button>
+    <button type="button" aria-pressed="false">Move P1 receipt later</button>
+    <button type="button" aria-pressed="false">H · Add P3</button>
+  </div>
+  <div class="position-rows">
+    <div>
+      <b>P1</b><span><small>Fix time</small>08:54:00</span><span><small>Received</small><span class="received">09:01:14</span></span>
+      <span><small>Status</small>Valid</span><strong class="verdict">Earlier fix</strong>
+    </div>
+    <div>
+      <b>P2</b><span><small>Fix time</small>09:03:10</span><span><small>Received</small><span class="received">09:03:12</span></span>
+      <span><small>Status</small>Invalid</span><strong class="verdict">Invalid position</strong>
+    </div>
+    <div hidden>
+      <b>P3</b><span><small>Fix time</small>09:04:18</span><span><small>Received</small><span class="received">09:04:20</span></span>
+      <span><small>Status</small>Valid</span><strong class="verdict">Include</strong>
+    </div></div>
+  <div class="readout" role="status" aria-atomic="true"><strong>0 qualifying fixes</strong><span>P1 is old. P2 is invalid.</span></div>
+  <figcaption>Moving P1’s receipt to 09:04:20 leaves its fix at 08:54:00. Case H restores the original receipts and adds P3, a valid fix at 09:04:18 received at 09:04:20. P3 alone qualifies.</figcaption>
+</figure>
+<div class="copy">
+  <p>A receiver can report time even when its position is invalid. One documented example appears in the <a href="https://content.u-blox.com/sites/default/files/documents/u-blox-M9-MDR-2.16_InterfaceDescription_UBX-22037308.pdf#page=23">u-blox M9 MDR 2.16 interface description</a>, section 2.5.6. The labels in our traces are simplified for this exercise. Check the actual device and protocol documentation before interpreting a flag from a field report.</p>
+  <p>For G, ask for the next position record with its fix time and validity. For H, compare P3 with the latest report visible to the intended user. If the view still shows an older time, give support the two timestamps and the selected vehicle. Verify another expected update before closing the ticket. Use the device’s reporting schedule for that check. Five minutes is only the boundary of this exercise.</p>
+</div>
+<section class="copy" id="worksheet">
+  <h2>Run the offline lab</h2>
+  <p>Download the self-contained worksheet and open it in a browser. Choose the last confirmed checkpoint and one next check for each ticket. Check your reasoning, then export your results before closing. The worksheet works offline with JavaScript enabled. The two CSV files also work on their own.</p>
+  <div class="actions"><a href="fault-lab.html" class="button" download>Download lab <span aria-hidden="true">↓</span></a><a href="traces.csv" download>Evidence CSV</a><a href="answer-key.csv" download>Answer key CSV</a></div>
+  <p>To work on paper, group the evidence by case and read the rows in order. Blank position fields mean the row is about something else. A blank is never an invalid fix. Open the key after you write down your next check.</p>
+</section>
+<details class="wide-block data">
+  <summary>Show all eight answers</summary>
+  <table role="table">
+    <caption>Failure matrix · eight independent tickets, same “offline” complaint</caption>
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Case</th><th role="columnheader" scope="col">Last confirmed</th><th role="columnheader" scope="col">Gap or conflict</th><th role="columnheader" scope="col">Next check</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">A</th><td role="cell"><span aria-hidden="true">Last confirmed</span>No current proof</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The only power record predates the window.</td><td role="cell"><span aria-hidden="true">Next check</span>Obtain a power or boot record</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">B</th><td role="cell"><span aria-hidden="true">Last confirmed</span>Power</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The modem explicitly reports that the SIM is not ready.</td><td role="cell"><span aria-hidden="true">Next check</span>Check the modem’s SIM status</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">C</th><td role="cell"><span aria-hidden="true">Last confirmed</span>SIM ready</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The unit replied by SMS and the saved APN matches. Session evidence is absent.</td><td role="cell"><span aria-hidden="true">Next check</span>Verify session activation</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">D</th><td role="cell"><span aria-hidden="true">Last confirmed</span>Data session</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The saved port is Gold. The approved service expects Blue.</td><td role="cell"><span aria-hidden="true">Next check</span>Compare the actual send target</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">E</th><td role="cell"><span aria-hidden="true">Last confirmed</span>Send attempt</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The sender records the expected destination. The supplied listener extract contains no match.</td><td role="cell"><span aria-hidden="true">Next check</span>Find the inbound edge record</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">F</th><td role="cell"><span aria-hidden="true">Last confirmed</span>Listener receipt</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The listener decoded K. The registry found no authorized vehicle link in this account.</td><td role="cell"><span aria-hidden="true">Next check</span>Review the authorized vehicle link</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">G</th><td role="cell"><span aria-hidden="true">Last confirmed</span>Vehicle match</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>The valid event is old. The newer event is explicitly invalid.</td><td role="cell"><span aria-hidden="true">Next check</span>Inspect the next fix and validity</td></tr>
+      <tr role="row"><th scope="row" role="rowheader">H</th><td role="cell"><span aria-hidden="true">Last confirmed</span>New valid fix</td><td role="cell"><span aria-hidden="true">Gap or conflict</span>P3 is a valid in-window event for Van R. The user’s view remains unverified.</td><td role="cell"><span aria-hidden="true">Next check</span>Verify the report in the user view</td></tr>
+    </tbody>
+  </table>
+</details>
+<div class="copy">
+  <h3>What to send to support</h3>
+  <p>Give the next person a target, a time window, one confirmed event and one question. Here is a complete handoff for E.</p>
+  <blockquote>Unit K, December 18, 09:00–09:05 UTC. The sender logged a North / Blue / TCP attempt at 09:01:08. The Blue listener extract has no matching entry. Can you confirm whether the receiving boundary logged that attempt and whether the record covers the full interval?</blockquote>
+  <p>Leave out passwords, subscriber numbers, actual device identifiers, addresses and raw location records. If you need the original setup procedure, the <a href="https://openvts.io/resources/blog/how-to-connect-your-first-gps-tracker-to-gps-tracking-software-a-complete-step-by-step-tutorial">first-tracker walkthrough</a> covers enrollment and the first live position. Return to the ticket with the one observation that changes what you can prove.</p>
+</div>
+<section class="copy notes" id="method">
+  <h2>Method and sources</h2>
+  <p>Prince Rajput writes for Open VTS, which makes commercially licensed, self-hosted vehicle tracking software. We used AI assistance for drafting, code and layout. We created the traces, aliases, times and scoring rules for this lab. We checked the worksheet and recalculated the outcomes locally. No tracker, carrier, live listener or customer deployment was tested.</p>
+  <p>Images courtesy of Open VTS. Fleet Status and Inventory are details from the <a href="https://openvts.io/resources/content-library/product-screenshots">September 3, 2026 demo pack</a>. The build and account roles are unspecified. The APN search form is a public page capture from January 1, 2027. The screens are separate from the fictional tickets.</p>
+  <p>We checked the linked sources on January 1, 2027. The <a href="https://openvts.io/resources/blog/how-to-install-gps-tracking-server">installation guide</a> documents the distinction between web access and the device listener, plus the inventory steps. The cellular and receiver references explain the underlying observations. The decision rules and time window belong to this exercise.</p>
+</section>
+</article>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head"><strong id="viewer-title">Open VTS</strong>
+    <div><button type="button" id="scale" aria-pressed="false">Actual size</button>
+    <a id="original" href="screens/fleet.webp" target="_blank" rel="noopener">Open image ↗</a>
+    <button type="button" id="dismiss" autofocus>Close <span aria-hidden="true">×</span></button></div>
+  </div>
+  <div id="viewport" tabindex="0" role="region" aria-label="Screenshot. Scroll to pan when zoomed."></div>
+</dialog>
+<footer class="wrap end">
+  <a class="brand" href="../"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="145" height="52"><span>Technical Labs</span></a>
+  <a href="#top">Back to top ↑</a>
+</footer>
+</body>
+</html>
