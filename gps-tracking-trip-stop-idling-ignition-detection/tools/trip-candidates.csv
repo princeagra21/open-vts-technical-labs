@@ -1,0 +1,4 @@
+start,end,elapsed_s,moving_s,bridged_stop_s,qualified,end_reason
+120,480,360,240,120,True,confirmed_stop
+780,1140,360,240,120,True,confirmed_stop
+1620,1740,120,120,0,True,unconfirmed_tail_stop

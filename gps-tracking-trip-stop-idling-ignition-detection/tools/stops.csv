@@ -1,0 +1,7 @@
+start,end,seconds,confirmed
+0,120,120,False
+240,360,120,False
+480,780,300,True
+900,1020,120,False
+1140,1440,300,True
+1740,1800,60,False

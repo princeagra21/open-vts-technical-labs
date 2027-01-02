@@ -1,0 +1,5 @@
+observed_at,previous,current,earliest_after
+60,False,True,0
+480,True,False,420
+780,False,True,720
+1740,True,False,1680
