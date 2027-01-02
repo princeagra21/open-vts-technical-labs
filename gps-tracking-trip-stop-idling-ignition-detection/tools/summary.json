@@ -1,0 +1,22 @@
+{
+  "window_s": 1800,
+  "unique_samples": 29,
+  "totals": {
+    "moving": 600,
+    "idle": 480,
+    "stationary_engine_off": 420,
+    "stationary_engine_unknown": 120,
+    "unknown_motion": 180
+  },
+  "moving_runs": 5,
+  "qualifying_trips": 3,
+  "deliveries": 32,
+  "duplicates_removed": 3,
+  "replay_matches": true,
+  "stationary_runs": 6,
+  "confirmed_stops": 2,
+  "ignition_edges": 4,
+  "naive_idle_s": 660,
+  "naive_policy": "Illustrative left-hold comparator counts the entire 1440\u20131620 gap as idle; otherwise identical classification.",
+  "limits": "Synthetic batch reference; no physical trajectories, device/protocol, engine measurement, distributed or production validation."
+}

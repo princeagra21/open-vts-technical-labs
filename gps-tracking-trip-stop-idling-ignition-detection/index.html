@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How GPS Tracking Software Detects Trips, Stops, Idling and Ignition Events</title>
+  <meta name="description" content="Run a GPS trip detection lab in Python. See how a short stop, a three-minute gap and separate ignition signals change trip counts and idle-time estimates.">
+  <meta name="author" content="Open VTS">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/">
+  <link rel="icon" href="../feature/openvts-icon-black.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Open VTS Technical Labs">
+  <meta property="og:title" content="How GPS Tracking Software Detects Trips, Stops, Idling and Ignition Events">
+  <meta property="og:description" content="Run a GPS trip detection lab in Python. See how a short stop, a three-minute gap and separate ignition signals change trip counts and idle-time estimates.">
+  <meta property="og:url" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/">
+  <meta property="og:image" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/screens/trip-detection.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open VTS Technical Labs. Five movement runs in one synthetic trace form three trip candidates. Two end at confirmed stops.">
+  <meta property="article:published_time" content="2027-01-02">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How GPS Tracking Software Detects Trips, Stops, Idling and Ignition Events">
+  <meta name="twitter:description" content="Run a GPS trip detection lab in Python. See how a short stop, a three-minute gap and separate ignition signals change trip counts and idle-time estimates.">
+  <meta name="twitter:image" content="https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/screens/trip-detection.jpg">
+  <meta name="twitter:image:alt" content="Open VTS Technical Labs. Five movement runs in one synthetic trace form three trip candidates. Two end at confirmed stops.">
+  <link rel="preload" href="../feature/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@700,900&amp;display=swap" media="screen">
+  <link rel="stylesheet" href="../feature/architecture.css">
+  <link rel="stylesheet" href="trip-detection.css">
+  <script defer src="trip-detection.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How GPS Tracking Software Detects Trips, Stops, Idling and Ignition Events",
+  "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/",
+  "mainEntityOfPage": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/",
+  "description": "Run a GPS trip detection lab in Python. See how a short stop, a three-minute gap and separate ignition signals change trip counts and idle-time estimates.",
+  "datePublished": "2027-01-02",
+  "dateModified": "2027-01-02",
+  "inLanguage": "en",
+  "articleSection": "Trip detection",
+  "author": {"@type": "Organization", "name": "Open VTS", "url": "https://openvts.io/"},
+  "publisher": {
+    "@type": "Organization",
+    "name": "Open VTS",
+    "url": "https://openvts.io/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://princeagra21.github.io/open-vts-technical-labs/feature/openvts-logo-primary-black.svg"
+    }
+  },
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/gps-tracking-trip-stop-idling-ignition-detection/screens/trip-detection.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "isPartOf": {
+    "@type": "CollectionPage",
+    "name": "Open VTS Technical Labs",
+    "url": "https://princeagra21.github.io/open-vts-technical-labs/"
+  }
+}
+  </script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+  <a class="brand" href="../" aria-label="Open VTS Technical Labs home"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="158" height="57"><span>Technical Labs</span></a>
+  <nav aria-label="Primary"><a href="../" class="home-link">All studies</a><a href="#screen-signals" class="screens-link">Product screens</a><a href="#worksheet">Python lab <span aria-hidden="true">↓</span></a></nav>
+</header>
+<main id="main">
+<article>
+<header class="wrap opening">
+  <div class="eyebrow">Study 08 <span class="slash">/</span> Trip detection</div>
+  <h1>How GPS Tracking Software Detects Trips, Stops, Idling and Ignition Events</h1>
+  <p class="standfirst">One van, five bursts of movement and four ignition changes. How many trips should a report show? The answer depends on what happens between the observations.</p>
+  <div class="byline"><span>By <strong>Open VTS</strong></span><time datetime="2027-01-02">January 2, 2027</time><a href="#method">Sources and disclosure</a></div>
+</header>
+<figure id="screen-signals" class="wrap opener capture signals" data-screen="Sensors">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Sensors</span></span><small>Demo &nbsp; 01 / 03</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/signals.webp" data-inspect aria-label="Enlarge Open VTS Sensors"><img fetchpriority="high" src="screens/signals.webp" width="560" height="194" alt="The Open VTS Sensors tab shows one telemetry observation with Speed at 0 km/h and Ignition OFF."></a>
+    <div class="reading"><strong>Can you count idle minutes here?</strong>
+      <div class="detail"><span>One speed reading</span><div class="lens" aria-hidden="true" style="aspect-ratio:185/70"><img src="screens/signals.webp" alt="" width="560" height="194" style="width:302.70270%;left:-6.48649%;top:-124.28571%"></div></div>
+      <div class="detail"><span>Reported switch state</span><div class="lens" aria-hidden="true" style="aspect-ratio:168/70"><img src="screens/signals.webp" alt="" width="560" height="194" style="width:333.33333%;left:-173.21429%;top:-124.28571%"></div></div>
+      <a class="enlarge" href="screens/signals.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo.</strong> The Sensors tab shows 0 km/h and Ignition OFF at a single observation. Ask for the next timestamp and a separate engine signal before estimating idle time. The demonstration vehicle is unrelated to the Python fixture.</figcaption>
+</figure>
+<nav class="jump" aria-label="In this article"><div class="wrap">
+  <a href="#signals">Signals</a><a href="#intervals">Time</a><a href="#trips">Trips</a><a href="#events">Ignition</a><a href="#reports">Reports</a><a href="#worksheet">Python lab</a>
+</div></nav>
+<div class="copy first">
+  <p>GPS tracking software detects trips by grouping periods of movement. The rule that joins two moving periods decides whether a pause belongs inside one trip or separates two.</p>
+  <p>Picture a delivery van waiting two minutes at a light, spending five minutes at a depot and then going silent for three minutes. All three might look like breaks in a map trail. Only the first two give us a known duration at rest, and even then we need engine evidence to call that time idle.</p>
+  <p>In this <a href="#worksheet">Python lab</a>, five movement runs become three trip candidates. Two end at confirmed stops. The last one is still open to revision. <a href="#experiment">Change the stop rule</a> to see why the trip count can change even though the van moves for the same ten minutes.</p>
+  <p><strong>What the lab tests.</strong> Open VTS publishes this engineering guide. The code runs locally on one fictional vehicle’s observations. We chose the thresholds for this example. The test covers the teaching model only. The product screenshots are separate demonstrations.</p>
+</div>
+<section class="copy" id="signals">
+  <h2>Keep the signals separate</h2>
+  <p>At second 60, the ignition signal in our trace turns on. Speed is still zero. At second 120, speed reaches 25 km/h. If a trip began at the ignition change, it would start a full minute before the first movement interval.</p>
+  <p>A receiver supplies observations. Device configuration determines what a field means. Software then turns the observations into events. The <a href="https://openvts.io/resources/blog/how-gps-tracking-software-works-vehicle-to-live-map">vehicle-to-map guide</a> describes this path. Before grouping anything, check which fields the installed model and firmware actually provide.</p>
+  <ul>
+    <li><strong>Identity and time.</strong> Keep the device, assignment, event identity, observation time and receipt time. A late upload can tell you about an earlier journey. Its arrival at the server tells you when it arrived.</li>
+    <li><strong>Motion.</strong> Check fix validity, the speed source and units. A movement flag or a change in position can provide another observation. Investigate disagreements. For example, a vehicle can move with the ignition off when another vehicle tows it.</li>
+    <li><strong>Ignition.</strong> Record the reported electrical or inferred state and its source. Check what the wiring or device configuration measures. An accessory circuit may be live while the engine is off.</li>
+    <li><strong>Engine operation.</strong> Use a qualified engine signal such as a verified running flag. Keep a missing value unknown. If the device sends only changes, document how long a previous value remains usable.</li>
+  </ul>
+  <p>For a conventional vehicle, the US Department of Energy’s <a href="https://cleancities.energy.gov/technical-assistance/idlebox">IdleBox guide</a> defines idling using a running propulsion engine and a stationary vehicle. A known stop with missing engine evidence stays in a separate category here. Define an appropriate metric for electric vehicles or powered equipment before applying this rule.</p>
+  <p>A parked vehicle may be offline. A stationary vehicle may be waiting in traffic. The activity labels below describe the evidence for an interval. Connectivity, parking location and trip membership answer separate questions.</p>
+</section>
+<div class="wrap duo"><figure class="plate capture" data-screen="Processing steps">
+    <a href="figures/02-detection-pipeline.jpg" class="frame" data-inspect aria-label="Enlarge diagram 1. Raw device observations become normalized evidence, interval states, journey segments and reports"><img src="figures/02-detection-pipeline.jpg" alt="Raw device observations become normalized evidence, interval states, journey segments and reports" width="1200" height="1130" loading="lazy"></a>
+    <figcaption><b>01 &nbsp; / &nbsp; Processing steps</b>Keep each original observation connected to the derived event. <a href="figures/02-detection-pipeline.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure><figure class="plate capture" data-screen="Activity states">
+    <a href="figures/03-activity-matrix.jpg" class="frame" data-inspect aria-label="Enlarge diagram 2. Movement and engine evidence combine into five mutually exclusive interval labels"><img src="figures/03-activity-matrix.jpg" alt="Movement and engine evidence combine into five mutually exclusive interval labels" width="1200" height="1135" loading="lazy"></a>
+    <figcaption><b>02 &nbsp; / &nbsp; Activity states</b>Motion comes first. Only stationary time needs an engine label. <a href="figures/03-activity-matrix.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure></div>
+<section class="copy" id="intervals">
+  <h2>Turn observations into seconds</h2>
+  <p>Two nearby coordinates can differ even when a vehicle stands still. <a href="https://www.gps.gov/gps-accuracy">GPS.gov</a> explains how signal obstruction and reflections affect a fix. This lab uses an explicit speed field and a validity flag. It calculates no distance from coordinates.</p>
+  <p>Start by sorting the records by the time of observation. With a sample at 120 seconds and the next at 180, assign the 60 seconds from 120 up to, but excluding, 180. Write that interval as <code>[120, 180)</code>. The next interval starts at 180. A sample at the end of the file adds no extra time.</p>
+  <h3>Choose when movement starts and ends</h3>
+  <p>The reference model requires two valid fixes with finite, nonnegative speeds, at most 90 seconds apart. If either endpoint fails or the interval exceeds 90 seconds, mark the whole interval unknown and clear the previous motion state. Otherwise use the speed at its start.</p>
+  <ol>
+    <li><strong>5 km/h or more.</strong> Classify the interval as moving.</li>
+    <li><strong>2 km/h or less.</strong> Classify it as stationary.</li>
+    <li><strong>Between 2 and 5 km/h.</strong> Keep the last continuous motion state. If this is the first interval or the last one was unknown, motion remains unknown.</li>
+  </ol>
+  <p>This two-threshold rule is called hysteresis. A reading of 3 km/h after a continuous moving interval keeps the moving state. The same 3 km/h after a gap leaves the state unresolved. These settings can miss slow work. A tracker that reports only every five minutes at rest would also exceed the lab’s gap limit on each such interval.</p>
+  <p>For a stationary interval, require an engine value at both ends. If both are present, use the value at the start. Engine on contributes idle time. Engine off contributes stationary time with the engine off. If either endpoint lacks engine evidence, retain the stop and mark engine state unknown. This is an estimate between samples.</p>
+</section>
+<div class="wrap duo"><figure class="plate capture" data-screen="Motion thresholds">
+    <a href="figures/04-hysteresis.jpg" class="frame" data-inspect aria-label="Enlarge diagram 3. Two speed thresholds show a hysteresis band between 2 and 5 kilometres per hour"><img src="figures/04-hysteresis.jpg" alt="Two speed thresholds show a hysteresis band between 2 and 5 kilometres per hour" width="1200" height="1010" loading="lazy"></a>
+    <figcaption><b>03 &nbsp; / &nbsp; Motion thresholds</b>The middle band retains a known state only while the observations support it. <a href="figures/04-hysteresis.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure><figure class="plate capture" data-screen="Time intervals">
+    <a href="figures/05-interval-attribution.jpg" class="frame" data-inspect aria-label="Enlarge diagram 4. Consecutive observation timestamps define bounded half-open activity intervals with no extrapolation"><img src="figures/05-interval-attribution.jpg" alt="Consecutive observation timestamps define bounded half-open activity intervals with no extrapolation" width="1200" height="1030" loading="lazy"></a>
+    <figcaption><b>04 &nbsp; / &nbsp; Time intervals</b>At 120 seconds the final sample adds no extra time in this three-point example. <a href="figures/05-interval-attribution.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure></div>
+<section class="copy" id="trips">
+  <h2>When does a stop end a trip?</h2>
+  <p>Combine contiguous moving intervals into a run. Start a trip candidate at the first such run. A stationary run shorter than the split threshold stays inside the trip only if movement resumes immediately after that pause. An interval with unknown motion breaks the connection.</p>
+  <p>With a 300-second threshold, the van moves from 120 to 240, waits until 360 and moves again until 480. That gives 240 moving seconds and a 120-second pause in one 360-second trip. The pause still belongs in the stationary activity total.</p>
+  <p>The next stationary run begins at 480. At 780 the software has enough observations to confirm a 300-second stop. It closes the first candidate at <strong>480</strong>. The later time, <strong>780</strong>, tells you when that ending became supportable. Record both times if a live display must explain a correction.</p>
+  <p>This policy keeps a candidate if it contains at least 60 moving seconds. Qualification and completion are separate. A candidate can meet the time requirement while its last stop is too short to confirm, or the observation window can end during movement.</p>
+</section>
+<figure class="wrap rulebox" id="experiment">
+  <div class="label">Synthetic trace &nbsp; / &nbsp; 30 minutes</div>
+  <h2>Move the stop threshold</h2>
+  <p>Choose how long a stationary run must last to end a trip. All three runs use the same 29 observations and the same 90-second gap limit.</p>
+  <div class="choices" hidden><button type="button" aria-pressed="true">300 s · reference</button><button type="button" aria-pressed="false">120 s</button><button type="button" aria-pressed="false">301 s</button></div>
+  <div class="legend"><span>Moving</span><span>Stationary</span><span>Unknown</span></div>
+  <div aria-hidden="true"><div class="ticks"><span>0</span><span>10 min</span><span>20 min</span><span>30 min</span></div><div class="track"><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span><span class="seg unknown" style="grid-column:span 3"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg moving" style="grid-column:span 1"></span><span class="seg stationary" style="grid-column:span 1"></span></div></div>
+  <div aria-live="polite"><div class="policy" data-policy="300"><div aria-hidden="true" class="track journeys"><span style="grid-column:3 / 9"></span><span style="grid-column:14 / 20"></span><span style="grid-column:28 / 30"></span></div><h3>3 candidates · 2 confirmed endings</h3><ol><li><b>1</b><span>120–480 s</span><span>240 s moving</span><span>120 s pause</span><strong>Confirmed stop</strong></li>
+<li><b>2</b><span>780–1,140 s</span><span>240 s moving</span><span>120 s pause</span><strong>Confirmed stop</strong></li>
+<li><b>3</b><span>1,620–1,740 s</span><span>120 s moving</span><span>0 s pause</span><strong>Provisional</strong></li></ol></div>
+<div class="policy" data-policy="120" hidden><div aria-hidden="true" class="track journeys"><span style="grid-column:3 / 5"></span><span style="grid-column:7 / 9"></span><span style="grid-column:14 / 16"></span><span style="grid-column:18 / 20"></span><span style="grid-column:28 / 30"></span></div><h3>5 candidates · 4 confirmed endings</h3><ol><li><b>1</b><span>120–240 s</span><span>120 s moving</span><span>0 s pause</span><strong>Confirmed stop</strong></li>
+<li><b>2</b><span>360–480 s</span><span>120 s moving</span><span>0 s pause</span><strong>Confirmed stop</strong></li>
+<li><b>3</b><span>780–900 s</span><span>120 s moving</span><span>0 s pause</span><strong>Confirmed stop</strong></li>
+<li><b>4</b><span>1,020–1,140 s</span><span>120 s moving</span><span>0 s pause</span><strong>Confirmed stop</strong></li>
+<li><b>5</b><span>1,620–1,740 s</span><span>120 s moving</span><span>0 s pause</span><strong>Provisional</strong></li></ol></div>
+<div class="policy" data-policy="301" hidden><div aria-hidden="true" class="track journeys"><span style="grid-column:3 / 20"></span><span style="grid-column:28 / 30"></span></div><h3>2 candidates · 0 confirmed endings</h3><ol><li><b>1</b><span>120–1,140 s</span><span>480 s moving</span><span>540 s pause</span><strong>Provisional</strong></li>
+<li><b>2</b><span>1,620–1,740 s</span><span>120 s moving</span><span>0 s pause</span><strong>Provisional</strong></li></ol></div></div>
+  <figcaption>The upper strip shows motion by minute. Each thin line below it spans one candidate, including any pause it bridges. Times in the list are seconds from the start. A confirmed ending requires a stop at least as long as the selected threshold.</figcaption>
+</figure>
+<section class="copy">
+  <h3>Why one extra second changes the result</h3>
+  <p>At 120 seconds, the two short pauses reach the threshold. Each splits a trip, giving five candidates and four confirmed endings. At 300 seconds those pauses join the movement on either side. The two longer stops still count, giving three candidates and two confirmed endings.</p>
+  <p>At 301 seconds neither five-minute stop qualifies. The first now connects two groups of movement. The second leads into an unknown interval, so it cannot bridge to the final run. Two candidates remain and neither has a confirmed ending. Save the threshold alongside the count when comparing reports.</p>
+</section>
+<div class="wrap duo"><figure class="plate capture" data-screen="Trip boundaries">
+    <a href="figures/06-trip-boundaries.jpg" class="frame" data-inspect aria-label="Enlarge diagram 5. Movement runs separated by a short pause remain one candidate, a confirmed long stop splits journeys"><img src="figures/06-trip-boundaries.jpg" alt="Movement runs separated by a short pause remain one candidate, a confirmed long stop splits journeys" width="1200" height="1030" loading="lazy"></a>
+    <figcaption><b>05 &nbsp; / &nbsp; Trip boundaries</b>Two 120-second runs can share one trip when a short pause separates them. <a href="figures/06-trip-boundaries.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure><figure class="plate capture" data-screen="Ignition and idle">
+    <a href="figures/07-ignition-idle.jpg" class="frame" data-inspect aria-label="Enlarge diagram 6. Ignition transitions and idle duration are separate from GPS motion classification"><img src="figures/07-ignition-idle.jpg" alt="Ignition transitions and idle duration are separate from GPS motion classification" width="1200" height="1080" loading="lazy"></a>
+    <figcaption><b>06 &nbsp; / &nbsp; Ignition and idle</b>One ignition change can occur while the vehicle remains stationary. <a href="figures/07-ignition-idle.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure></div>
+<section class="copy" id="events">
+  <h2>Count ignition changes once</h2>
+  <p>Compare two consecutive known ignition values. If they differ and their observation times are no more than 90 seconds apart, record a change. Repeated “on” values add no new event. This comparison can still work when a GPS fix is invalid because the lab treats the ignition field separately.</p>
+  <p>The trace has four observed transitions. The signal turns on at 60, off at 480, on at 780 and off at 1,740 seconds. For the first change we know the signal was off at zero and on at 60. The switch could have changed anywhere in that interval. The observations do not establish the exact physical transition time.</p>
+  <p>For an idle alert, a separate rule could accumulate consecutive supported idle intervals, issue one alert at its threshold and specify how motion, lost evidence or an engine stop resets it. The supplied code computes durations and ignition edges. It sends no alerts.</p>
+  <p>The Department of Energy’s <a href="https://afdc.energy.gov/conserve/idle-reduction-basics">idle reduction guidance</a> describes uses for an engine at rest, including powering equipment. Investigate operational context before treating idle time as waste or estimating a fuel cost.</p>
+  <h3>Keep the three missing minutes visible</h3>
+  <p>At 1,440 seconds the van is stationary with the engine on. The next record at 1,620 shows movement. The gap is 180 seconds, beyond the 90-second limit. The model assigns all 180 seconds to unknown motion. Assigning the earlier state to the entire gap would add three minutes to idle time without another observation.</p>
+  <p>A delayed report could change that result. The <a href="https://openvts.io/resources/blog/how-to-build-gps-tracking-software">engineering guide</a> explains separating record ingestion from event processing. A live system needs a policy for late corrections. Keep the ordered history and current position separate, as in the <a href="../gps-tracking-software-architecture-from-device-packet-to-live-map/">packet-to-map lab</a>.</p>
+  <p>Here the batch model drops identical copies with the same event ID, then sorts by observed time. It rejects conflicting copies and distinct IDs at the same time. A live device may legitimately send multiple observations per second. Resolve those using a trustworthy sequence within the correct device and assignment scope.</p>
+</section>
+<div class="wrap duo"><figure class="plate capture" data-screen="Missing evidence">
+    <a href="figures/08-data-gap.jpg" class="frame" data-inspect aria-label="Enlarge diagram 7. A three-minute gap is unknown rather than being assigned to the previous idle state"><img src="figures/08-data-gap.jpg" alt="A three-minute gap is unknown rather than being assigned to the previous idle state" width="1200" height="1040" loading="lazy"></a>
+    <figcaption><b>07 &nbsp; / &nbsp; Missing evidence</b>The 180-second gap exceeds the lab limit. Its motion stays unknown. <a href="figures/08-data-gap.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure><figure class="plate capture" data-screen="Activity totals">
+    <a href="figures/09-activity-results.jpg" class="frame" data-inspect aria-label="Enlarge diagram 8. Actual synthetic activity distribution of 10 minutes moving, 8 idle, 7 engine off, 2 engine unknown and 3 unknown"><img src="figures/09-activity-results.jpg" alt="Actual synthetic activity distribution of 10 minutes moving, 8 idle, 7 engine off, 2 engine unknown and 3 unknown" width="1200" height="1130" loading="lazy"></a>
+    <figcaption><b>08 &nbsp; / &nbsp; Activity totals</b>The longest bar represents ten minutes. The five rows sum to thirty. <a href="figures/09-activity-results.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure></div>
+<section class="copy" id="reports">
+  <h2>Account for all 30 minutes</h2>
+  <p>The lab splits the observed window into five categories. Every second appears in exactly one row. The maximum gap and engine checks explain why there are two different kinds of unknown time.</p>
+  <table class="results"><caption>Reference policy · one synthetic vehicle</caption><thead><tr><th scope="col">Activity</th><th scope="col">Seconds</th><th scope="col">Minutes</th></tr></thead>
+  <tbody><tr><th scope="row">Moving</th><td>600</td><td>10</td></tr><tr><th scope="row">Idle estimate</th><td>480</td><td>8</td></tr><tr><th scope="row">Stationary, engine off</th><td>420</td><td>7</td></tr><tr><th scope="row">Stationary, engine unknown</th><td>120</td><td>2</td></tr><tr><th scope="row">Unknown motion</th><td>180</td><td>3</td></tr></tbody>
+  <tfoot><tr><th scope="row">Window</th><td>1,800</td><td>30</td></tr></tfoot></table>
+  <p>The three stationary categories total 1,020 seconds across six stops. Two stops meet the 300-second rule. From 900 to 1,020 we know the van is stationary but lack enough evidence to classify the engine. A trip can bridge that pause because the motion evidence is intact.</p>
+  <p>Idle time occupies 480 ÷ 1,800, or <strong>26.7%</strong> of the full window. Excluding the 180 seconds of unknown motion gives 480 ÷ 1,620, or <strong>29.6%</strong>. That second denominator still includes the 120 seconds with unknown engine state.</p>
+  <p>The lab also calculates an alternative that fills the whole gap with idle time. Its result is 660 seconds. The 180-second increase is 37.5% of the reference idle estimate. This measures the effect of a single assumption on the fictional trace. It tells us nothing about a tracker’s field accuracy.</p>
+</section>
+<div class="wrap duo"><figure class="plate capture" data-screen="Candidate trips">
+    <a href="figures/10-trip-results.jpg" class="frame" data-inspect aria-label="Enlarge diagram 9. Five movement runs become three qualifying trip candidates, with two confirmed stop boundaries and one provisional end"><img src="figures/10-trip-results.jpg" alt="Five movement runs become three qualifying trip candidates, with two confirmed stop boundaries and one provisional end" width="1200" height="1110" loading="lazy"></a>
+    <figcaption><b>09 &nbsp; / &nbsp; Candidate trips</b>The third candidate has enough movement but no confirmed ending. <a href="figures/10-trip-results.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure><figure class="plate capture" data-screen="Two gap policies">
+    <a href="figures/11-gap-comparison.jpg" class="frame" data-inspect aria-label="Enlarge diagram 10. Synthetic comparison showing 480 seconds of qualified idle versus 660 seconds with gap assigned to idle"><img src="figures/11-gap-comparison.jpg" alt="Synthetic comparison showing 480 seconds of qualified idle versus 660 seconds with gap assigned to idle" width="1200" height="1020" loading="lazy"></a>
+    <figcaption><b>10 &nbsp; / &nbsp; Two gap policies</b>Changing the gap assumption adds three minutes to the idle estimate. <a href="figures/11-gap-comparison.jpg" data-inspect>Enlarge <span aria-hidden="true">↗</span></a></figcaption>
+  </figure></div>
+<section class="copy" id="worksheet">
+  <h2>Run the Python trip detection lab</h2>
+  <p>Download the two Python files into the same empty folder. Use Python 3.10 or later with the standard library. We ran the example with Python 3.12.16. You need no tracker, credentials or network connection after downloading.</p>
+  <div class="actions"><a class="button" href="tools/trip_lab.py" download>Download trip_lab.py <span aria-hidden="true">↓</span></a><a href="tools/test_trip_lab.py" download>Download test_trip_lab.py</a></div>
+  <p>Open a terminal in that folder. The first command creates a <code>results</code> folder and writes the example files. Use a fresh directory so you can keep any previous run.</p>
+  <pre><code>python trip_lab.py
+python test_trip_lab.py -v</code></pre>
+  <p>All 34 supplied tests passed in our rerun. The model builds 29 unique observations. It adds three duplicates and shuffles the resulting 32 deliveries using seed 8. After removing repeats and sorting, the entire analysis matches the ordered run. Look for <code>replay_matches</code> in the summary.</p>
+  <h3>Audit the boundaries</h3>
+  <p>Start with the first stop that splits a trip. Find 480 in the intervals file. Follow the stationary rows through 780. The first candidate ends at 480. Now inspect 1,740. Only 60 stationary seconds remain before the last observation at 1,800. The third candidate ends with <code>unconfirmed_tail_stop</code>.</p>
+  <div class="actions downloads"><a href="tools/samples.csv" download>Samples</a><a href="tools/replayed-deliveries.csv" download>Deliveries</a><a href="tools/intervals.csv" download>Intervals</a><a href="tools/stops.csv" download>Stops</a><a href="tools/trip-candidates.csv" download>Trip candidates</a><a href="tools/ignition-events.csv" download>Ignition changes</a><a href="tools/summary.json" download>Summary JSON</a></div>
+  <p>To reproduce the three choices above, save the following as <code>compare.py</code> beside the model and run <code>python compare.py</code>. The expected pairs of threshold and candidate count are 300 and 3, 120 and 5, then 301 and 2.</p>
+  <pre><code>import trip_lab as lab
+
+data = lab.fixture()
+key = "qualifying_trips"
+for s in (300, 120, 301):
+    rule = lab.Policy(
+        split_stop_s=s
+    )
+    result = lab.analyze(
+        data, rule
+    )
+    print(s, result[key])</code></pre>
+  <p>If a result differs, check the time units, the inclusive threshold and the order of records before changing the policy. The lab does no geographic distance calculation, sensor calibration, streaming recovery or production benchmarking.</p>
+</section>
+<figure id="screen-catalogue" class="wrap proof capture catalogue" data-screen="Reports">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Reports</span></span><small>Demo &nbsp; 02 / 03</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/catalogue.webp" data-inspect aria-label="Enlarge Open VTS Reports"><img loading="lazy" src="screens/catalogue.webp" width="1280" height="498" alt="An Open VTS demo catalogue shows Driven for trip counts and idle time, and Timeline for a trip and stop breakdown."></a>
+    <div class="reading"><strong>Which question does each report answer?</strong>
+      <div class="detail"><span>Summary</span><div class="lens" aria-hidden="true" style="aspect-ratio:281/77"><img loading="lazy" src="screens/catalogue.webp" alt="" width="1280" height="498" style="width:455.51601%;left:-120.64057%;top:-255.84416%"></div></div>
+      <div class="detail"><span>Sequence of events</span><div class="lens" aria-hidden="true" style="aspect-ratio:279/77"><img loading="lazy" src="screens/catalogue.webp" alt="" width="1280" height="498" style="width:458.78136%;left:-344.80287%;top:-488.31169%"></div></div>
+      <a class="enlarge" href="screens/catalogue.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo.</strong> This demo labels the cards Driven and Timeline. The current guide uses R01 for Vehicle Activity & Utilization and R02 for Trip Report. Match the stated purpose and fields in your version. The labels alone cannot establish that two versions apply identical rules.</figcaption>
+</figure>
+<section class="copy" id="product">
+  <h2>Read the report’s definition of stopped</h2>
+  <p>Open VTS’s <a href="https://openvts.io/resources/documentation/user-guide/reports">Fleet Reports guide</a> describes the Vehicle Activity &amp; Utilization report, R01. It counts time without GPS updates as stopped. A long stopped total can therefore include missing updates. This Python model keeps that interval under unknown motion. Do not import its 90-second gap or five-minute stop threshold into your interpretation of R01.</p>
+  <p>Use the <a href="https://openvts.io/resources/documentation/getting-started/what-is-open-vts">product documentation</a> to identify your version and available reports. Confirm the selected vehicles, reporting period and displayed time zone. For a journey question, check the Trip Report, R02. For a status question, the <a href="https://openvts.io/resources/api-reference/websocket">WebSocket reference</a> lists running, idle and stopped values. A current status alone cannot tell you when a historical trip ended.</p>
+</section>
+<figure id="screen-hours" class="wrap proof capture hours" data-screen="Engine hours">
+  <div class="capture-head"><span><img src="../feature/openvts-logo-primary-black.svg" width="124" height="45" alt="Open VTS"><span class="capture-title">Engine hours</span></span><small>Demo &nbsp; 03 / 03</small></div>
+  <div class="capture-body">
+    <a class="frame" href="screens/hours.webp" data-inspect aria-label="Enlarge Open VTS Engine hours"><img loading="lazy" src="screens/hours.webp" width="1280" height="420" alt="Open VTS Distance report for all ten vehicles on September 3, 2026. The demo summary shows Engine Hours of 4h 16m."></a>
+    <div class="reading"><strong>Whose time are you comparing?</strong>
+      <div class="detail"><span>Vehicle scope</span><div class="lens" aria-hidden="true" style="aspect-ratio:247/65"><img loading="lazy" src="screens/hours.webp" alt="" width="1280" height="420" style="width:518.21862%;left:-11.33603%;top:-193.84615%"></div></div>
+      <div class="detail"><span>Reported duration</span><div class="lens" aria-hidden="true" style="aspect-ratio:179/61"><img loading="lazy" src="screens/hours.webp" alt="" width="1280" height="420" style="width:715.08380%;left:-188.26816%;top:-557.37705%"></div></div>
+      <a class="enlarge" href="screens/hours.webp" data-inspect>Enlarge detail <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figcaption><strong>Open VTS demo.</strong> This Distance summary covers ten vehicles. Its Engine Hours card shows 4h 16m. Check vehicle scope, date and the engine input before comparing it with a single vehicle’s idle time.</figcaption>
+</figure>
+<section class="copy">
+  <h3>What to record before comparing two counts</h3>
+  <p>Write down the software version, assignment, signal sources, reporting cadence, time zone, thresholds and treatment of gaps. For an authorized staging check, keep independently observed starting and stopping times beside the device records. Mark missing evidence as untested. Use the blank worksheet to record the outcome and the evidence you relied on.</p>
+  <div class="actions"><a class="button" href="tools/trip-acceptance.csv" download>Acceptance worksheet <span aria-hidden="true">↓</span></a></div>
+  <p>When a trip count changes, find the first boundary that moved. At second 480 in this trace, one second added to the stop rule joins what used to be two trips. The van still moves for ten minutes. That is the difference a reader needs to see before drawing a conclusion about the fleet.</p>
+</section>
+<section class="copy notes" id="method">
+  <h2>Method and sources</h2>
+  <p>Open VTS publishes this lab and makes commercially licensed, self-hosted tracking software. We used AI assistance for drafting, code, visual design and editorial checks. We checked the linked Open VTS and US government references on January 2, 2027.</p>
+  <p>Images courtesy of Open VTS. The three product details come from the <a href="https://openvts.io/resources/content-library/product-screenshots">September 3, 2026 demonstration pack</a>. The installed build and viewer roles are unspecified. The ten diagrams describe the teaching model. All example times are seconds relative to a fictional start.</p>
+  <p>We reran the original model and tests, checked the output files and compared three stop thresholds. The script is a standalone educational example. We did not test an Open VTS installation, a vehicle, a live API or an engine sensor.</p>
+</section>
+</article>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head"><strong id="viewer-title">Open VTS</strong>
+    <div><button type="button" id="scale" aria-pressed="false">Actual size</button>
+    <a id="original" href="screens/signals.webp" target="_blank" rel="noopener">Open image ↗</a>
+    <button type="button" id="dismiss" autofocus>Close <span aria-hidden="true">×</span></button></div>
+  </div>
+  <div id="viewport" tabindex="0" role="region" aria-label="Screenshot. Scroll to pan when zoomed."></div>
+</dialog>
+<footer class="wrap end">
+  <a class="brand" href="../"><img src="../feature/openvts-logo-primary-black.svg" alt="Open VTS" width="145" height="52"><span>Technical Labs</span></a>
+  <a href="#top">Back to top ↑</a>
+</footer>
+</body>
+</html>
